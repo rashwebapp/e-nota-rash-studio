@@ -867,13 +867,27 @@
                     </div>
                 </div>
 
-                <!-- Daftar Lisensi Terdaftar -->
+                <!-- Daftar Lisensi & Monitoring Penggunaan Klien -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Daftar Pembeli Terdaftar</p>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Monitoring Penggunaan Store Klien</p>
                         <button type="button" onclick="loadAdminLicenses()" class="text-xs font-extrabold text-sky-700 hover:underline">
-                            Refresh Daftar
+                            Refresh Data
                         </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase">Toko Aktif</p>
+                            <p id="adminStatStores" class="text-sm sm:text-base font-black text-slate-900">0</p>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-center">
+                            <p class="text-[10px] font-bold text-sky-700 uppercase">Total Nota</p>
+                            <p id="adminStatNotes" class="text-sm sm:text-base font-black text-sky-800">0</p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                            <p class="text-[10px] font-bold text-emerald-700 uppercase">Omzet Klien</p>
+                            <p id="adminStatOmzet" class="text-xs sm:text-sm font-black text-emerald-800 truncate">Rp0</p>
+                        </div>
                     </div>
                     <div id="adminLicenseList" class="space-y-2">
                         <p class="text-xs text-slate-400 italic">Memuat daftar lisensi...</p>
@@ -3711,6 +3725,18 @@
             window.open(waUrl, '_blank');
         }
 
+        function formatRelativeSeen(isoStr) {
+            if (!isoStr) return { text: 'Belum Pernah Buka', cls: 'bg-slate-200 text-slate-600' };
+            const dt = new Date(isoStr);
+            if (isNaN(dt.getTime())) return { text: 'Aktif', cls: 'bg-slate-200 text-slate-700' };
+            const diffMin = Math.floor((Date.now() - dt.getTime()) / 60000);
+            if (diffMin < 60) return { text: diffMin <= 2 ? 'Online Baru Saja' : `${diffMin} mnt lalu`, cls: 'bg-emerald-100 text-emerald-800' };
+            const diffHours = Math.floor(diffMin / 60);
+            if (diffHours < 24) return { text: `${diffHours} jam lalu`, cls: 'bg-sky-100 text-sky-800' };
+            const diffDays = Math.floor(diffHours / 24);
+            return { text: `${diffDays} hari lalu`, cls: diffDays <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700' };
+        }
+
         async function loadAdminLicenses() {
             const container = document.getElementById('adminLicenseList');
             if (!container) return;
@@ -3718,7 +3744,7 @@
                 container.innerHTML = `<p class="text-xs text-rose-500">URL Web App GAS belum diatur.</p>`;
                 return;
             }
-            container.innerHTML = `<p class="text-xs text-slate-400 italic">Memuat daftar pembeli...</p>`;
+            container.innerHTML = `<p class="text-xs text-slate-400 italic">Memuat data monitoring klien...</p>`;
             try {
                 const url = `${storeConfig.gasUrl}?action=admin_list_licenses&pin=${encodeURIComponent(adminVerifiedPin || SAAS_ADMIN_PIN)}`;
                 const res = await fetch(url);
@@ -3726,6 +3752,13 @@
                 if (!json || !json.ok) throw new Error((json && json.message) || 'Gagal memuat daftar');
 
                 const list = Array.isArray(json.licenses) ? json.licenses : [];
+                const activeCount = list.filter(x => x.status === 'AKTIF').length;
+                const totalNotes = list.reduce((sum, x) => sum + Number((x.stats && x.stats.trxCount) || 0), 0);
+                const totalOmzet = list.reduce((sum, x) => sum + Number((x.stats && x.stats.trxTotal) || 0), 0);
+                document.getElementById('adminStatStores').textContent = `${activeCount}/${list.length}`;
+                document.getElementById('adminStatNotes').textContent = totalNotes;
+                document.getElementById('adminStatOmzet').textContent = formatRupiah(totalOmzet);
+
                 if (list.length === 0) {
                     container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada pembeli terdaftar.</p>`;
                     return;
@@ -3735,26 +3768,47 @@
                     const isAktif = item.status === 'AKTIF';
                     const nextStatus = isAktif ? 'NONAKTIF' : 'AKTIF';
                     const link = buildBuyerSaasLink(item.storeId);
+                    const st = item.stats || { trxCount: 0, trxTotal: 0, consignCount: 0, productCount: 0, customerCount: 0 };
+                    const seen = formatRelativeSeen(item.lastSeenAt);
+                    let waPhone = String(item.whatsapp || '').replace(/\D/g, '');
+                    if (waPhone.startsWith('0')) waPhone = '62' + waPhone.slice(1);
+
                     return `
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="font-mono-receipt text-xs font-black text-slate-900">${item.storeId}</span>
-                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isAktif ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${item.status}</span>
-                                    <span class="text-[10px] font-bold text-slate-500">${item.paket || 'SaaS 29rb'}</span>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-mono-receipt text-xs font-black text-slate-900">${item.storeId}</span>
+                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isAktif ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${item.status}</span>
+                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${seen.cls}">${seen.text}</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm font-extrabold text-slate-800 truncate mt-1">${item.storeName || '-'}</p>
+                                    ${item.ownerName || item.whatsapp ? `<p class="text-[11px] font-medium text-slate-500 truncate">${item.ownerName || ''} ${item.whatsapp ? '• ' + item.whatsapp : ''} • ${item.paket || 'SaaS 29rb'}</p>` : ''}
                                 </div>
-                                <p class="text-xs sm:text-sm font-extrabold text-slate-800 truncate mt-0.5">${item.storeName || '-'}</p>
-                                ${item.ownerName || item.whatsapp ? `<p class="text-[11px] font-medium text-slate-500 truncate">${item.ownerName || ''} ${item.whatsapp ? '• ' + item.whatsapp : ''}</p>` : ''}
+                                <div class="text-right shrink-0">
+                                    <p class="text-xs sm:text-sm font-black text-sky-700">${formatRupiah(st.trxTotal || 0)}</p>
+                                    <p class="text-[11px] font-bold text-slate-500">${st.trxCount || 0} Nota</p>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextFallback('${link.replace(/'/g, "\\'")}')"
-                                    class="px-2.5 py-1.5 bg-white hover:bg-sky-50 border border-slate-200 rounded-lg text-[11px] font-extrabold text-slate-700">
-                                    Salin Link
-                                </button>
-                                <button type="button" onclick="toggleAdminLicenseStatus('${item.storeId}', '${nextStatus}')"
-                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold ${isAktif ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
-                                    ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
-                                </button>
+
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 flex-wrap">
+                                <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600">
+                                    <span>${st.productCount || 0} Produk</span>
+                                    <span>•</span>
+                                    <span>${st.customerCount || 0} Pelanggan</span>
+                                    ${st.consignCount > 0 ? `<span>•</span><span class="text-indigo-700">${st.consignCount} Konsinyasi</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="copyTextFallback('${link.replace(/'/g, "\\'")}')"
+                                        class="px-2 py-1 bg-white hover:bg-sky-50 border border-slate-200 rounded-lg text-[11px] font-extrabold text-slate-700">
+                                        Salin Link
+                                    </button>
+                                    ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-[11px] font-extrabold text-emerald-700">WA</a>` : ''}
+                                    <button type="button" onclick="toggleAdminLicenseStatus('${item.storeId}', '${nextStatus}')"
+                                        class="px-2 py-1 rounded-lg text-[11px] font-extrabold ${isAktif ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                                        ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     `;

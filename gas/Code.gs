@@ -29,7 +29,8 @@ const SHEET_HEADERS = {
     'paket',
     'status',
     'catatan',
-    'created_at'
+    'created_at',
+    'last_seen_at'
   ],
   [SHEET_NAMES.PROFILE]: [
     'store_id',
@@ -162,10 +163,11 @@ function setupDatabase() {
           'SaaS 29rb',
           'AKTIF',
           'Contoh baris lisensi aktif. Duplikat baris ini untuk pembeli baru.',
-          new Date().toISOString()
+          new Date().toISOString(),
+          ''
         ]);
       }
-    } else if (sheetName === SHEET_NAMES.TRANSACTIONS && sheet.getLastColumn() < SHEET_HEADERS[sheetName].length) {
+    } else if ((sheetName === SHEET_NAMES.TRANSACTIONS || sheetName === SHEET_NAMES.LICENSE) && sheet.getLastColumn() < SHEET_HEADERS[sheetName].length) {
       const headers = SHEET_HEADERS[sheetName];
       const startCol = sheet.getLastColumn() + 1;
       const missingHeaders = headers.slice(startCol - 1);
@@ -220,15 +222,80 @@ function sanitizeStoreId_(storeId) {
   return clean || 'DEFAULT-STORE';
 }
 
+function collectStoreStats_() {
+  const stats = {};
+  const ensure = (sid) => {
+    const k = String(sid || '').trim().toUpperCase();
+    if (!k) return null;
+    if (!stats[k]) {
+      stats[k] = { trxCount: 0, trxTotal: 0, consignCount: 0, productCount: 0, customerCount: 0, lastTrxAt: '' };
+    }
+    return stats[k];
+  };
+
+  const trxSheet = getOrCreateSheet_(SHEET_NAMES.TRANSACTIONS);
+  if (trxSheet.getLastRow() > 1) {
+    const colCount = Math.max(7, Math.min(12, trxSheet.getLastColumn()));
+    const rows = trxSheet.getRange(2, 1, trxSheet.getLastRow() - 1, colCount).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      const st = ensure(rows[i][1]);
+      if (!st) continue;
+      st.trxCount++;
+      st.trxTotal += Number(rows[i][6] || 0);
+      if (colCount >= 12 && String(rows[i][11] || '').toLowerCase() === 'konsinyasi') {
+        st.consignCount++;
+      }
+      const ts = String(rows[i][0] || '');
+      if (ts && (!st.lastTrxAt || ts > st.lastTrxAt)) st.lastTrxAt = ts;
+    }
+  }
+
+  const prodSheet = getOrCreateSheet_(SHEET_NAMES.PRODUCTS);
+  if (prodSheet.getLastRow() > 1) {
+    const rows = prodSheet.getRange(2, 1, prodSheet.getLastRow() - 1, 1).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      const st = ensure(rows[i][0]);
+      if (st) st.productCount++;
+    }
+  }
+
+  const custSheet = getOrCreateSheet_(SHEET_NAMES.CUSTOMERS);
+  if (custSheet.getLastRow() > 1) {
+    const rows = custSheet.getRange(2, 1, custSheet.getLastRow() - 1, 1).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      const st = ensure(rows[i][0]);
+      if (st) st.customerCount++;
+    }
+  }
+
+  const placeSheet = getOrCreateSheet_(SHEET_NAMES.CONSIGNMENT_PLACES);
+  if (placeSheet.getLastRow() > 1) {
+    const rows = placeSheet.getRange(2, 1, placeSheet.getLastRow() - 1, 1).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      const st = ensure(rows[i][0]);
+      if (st) st.customerCount++;
+    }
+  }
+
+  return stats;
+}
+
 function listLicenses_() {
   const sheet = getOrCreateSheet_(SHEET_NAMES.LICENSE);
   const lastRow = sheet.getLastRow();
   if (lastRow <= 1) return [];
-  const rows = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+  const colCount = Math.max(8, Math.min(9, sheet.getLastColumn()));
+  const rows = sheet.getRange(2, 1, lastRow - 1, colCount).getValues();
+  const statsMap = collectStoreStats_();
   const list = [];
   for (let i = rows.length - 1; i >= 0; i--) {
     const sid = String(rows[i][0] || '').trim().toUpperCase();
     if (!sid) continue;
+    const st = statsMap[sid] || { trxCount: 0, trxTotal: 0, consignCount: 0, productCount: 0, customerCount: 0, lastTrxAt: '' };
+    const lastSeenSheet = colCount >= 9 ? String(rows[i][8] || '') : '';
+    const lastSeenAt = (lastSeenSheet && st.lastTrxAt)
+      ? (lastSeenSheet > st.lastTrxAt ? lastSeenSheet : st.lastTrxAt)
+      : (lastSeenSheet || st.lastTrxAt || '');
     list.push({
       storeId: sid,
       storeName: String(rows[i][1] || ''),
@@ -237,7 +304,9 @@ function listLicenses_() {
       paket: String(rows[i][4] || 'SaaS 29rb'),
       status: String(rows[i][5] || 'AKTIF').trim().toUpperCase(),
       notes: String(rows[i][6] || ''),
-      createdAt: String(rows[i][7] || '')
+      createdAt: String(rows[i][7] || ''),
+      lastSeenAt: lastSeenAt,
+      stats: st
     });
   }
   return list;
@@ -286,7 +355,7 @@ function toggleLicenseStatus_(targetStoreId, nextStatus) {
   return { updated: false, storeId: sid };
 }
 
-function checkLicense_(storeId) {
+function checkLicense_(storeId, touchLastSeen) {
   const sheet = getOrCreateSheet_(SHEET_NAMES.LICENSE);
   const lastRow = sheet.getLastRow();
   if (lastRow <= 1) {
@@ -298,8 +367,14 @@ function checkLicense_(storeId) {
     const rowStoreId = String(rows[i][0] || '').trim().toUpperCase();
     if (rowStoreId === target) {
       const statusVal = String(rows[i][5] || '').trim().toUpperCase();
+      const licensed = statusVal === 'AKTIF';
+      if (touchLastSeen && licensed) {
+        try {
+          sheet.getRange(i + 2, 9).setValue(new Date().toISOString());
+        } catch (ignore) {}
+      }
       return {
-        licensed: statusVal === 'AKTIF',
+        licensed: licensed,
         status: statusVal || 'NONAKTIF',
         storeName: String(rows[i][1] || ''),
         ownerName: String(rows[i][2] || '')
@@ -323,7 +398,7 @@ function doGet(e) {
 
     if (action === 'ping' || action === 'check_license') {
       setupDatabase();
-      const lic = checkLicense_(storeId);
+      const lic = checkLicense_(storeId, action === 'check_license');
       return jsonResponse_({
         ok: true,
         status: 'connected',
@@ -418,7 +493,7 @@ function doPost(e) {
       return jsonResponse_({ ok: true, action: action, result: res, serverTime: new Date().toISOString() });
     }
 
-    const lic = checkLicense_(storeId);
+    const lic = checkLicense_(storeId, true);
     if (!lic.licensed) {
       return jsonResponse_({
         ok: false,
