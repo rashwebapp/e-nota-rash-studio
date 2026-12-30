@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="E-NOTA">
     <link id="pwaManifestLink" rel="manifest" href="">
-    <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230284c7'/%3E%3Cpath d='M50 20C50 20 26 48 26 63C26 76.25 36.75 84 50 84C63.25 84 74 76.25 74 63C74 48 50 20 50 20Z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230284c7'/%3E%3Cpath d='M28 20H58L72 34V80C72 82.2 70.2 84 68 84H28C25.8 84 24 82.2 24 80V24C24 21.8 25.8 20 28 20Z' fill='%23ffffff'/%3E%3Cpath d='M58 20V34H72' fill='%23bae6fd'/%3E%3Crect x='34' y='44' width='28' height='6' rx='3' fill='%230284c7'/%3E%3Crect x='34' y='56' width='20' height='6' rx='3' fill='%230284c7'/%3E%3Ccircle cx='61' cy='69' r='7' fill='%2310b981'/%3E%3Cpath d='M57.5 69L60 71.5L64.5 66.5' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
     <title>E-NOTA by RASH Studio - Nota Digital & Gambar</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -217,7 +217,10 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1.5">Sudah Bayar / DP (Rp)</label>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label class="block text-sm font-bold text-slate-700">Sudah Bayar / Tunai (Rp)</label>
+                                <span id="livePaymentHint" class="hidden text-xs font-extrabold px-2 py-0.5 rounded"></span>
+                            </div>
                             <div class="relative">
                                 <span class="absolute left-3.5 top-3 text-sm font-extrabold text-slate-400">Rp</span>
                                 <input type="number" id="paidAmountInput" oninput="updateReceipt()" placeholder="0 (Kosongkan jika belum)" step="1000" min="0"
@@ -330,8 +333,8 @@
                                             <span class="font-semibold">Sudah Bayar</span>
                                             <span id="cardPaid" class="font-bold text-slate-800">Rp0</span>
                                         </div>
-                                        <div class="flex justify-between items-center text-rose-600 font-extrabold text-base sm:text-lg">
-                                            <span>Sisa Tagihan</span>
+                                        <div id="cardBalanceRow" class="flex justify-between items-center text-rose-600 font-extrabold text-base sm:text-lg">
+                                            <span id="cardRemainingLabel">Sisa Tagihan</span>
                                             <span id="cardRemaining">Rp0</span>
                                         </div>
                                     </div>
@@ -408,7 +411,12 @@
                     <p class="text-xs font-bold text-slate-500">
                         E-NOTA by <span class="font-black text-slate-700">RASH Studio</span> • Template Nota Digital Siap Pakai
                     </p>
-                    <p id="footerSyncBadge" class="text-[11px] font-semibold text-slate-400">Penyimpanan Lokal Aktif</p>
+                    <div class="flex items-center justify-center gap-1.5">
+                        <p id="footerSyncBadge" class="text-[11px] font-semibold text-slate-400">Penyimpanan Lokal Aktif</p>
+                        <button type="button" id="saasAdminTriggerBtn" onclick="openSaasAdminPrompt()" class="hidden opacity-25 hover:opacity-100 text-slate-400 hover:text-slate-700 p-1 rounded transition-opacity" title="Kelola SaaS">
+                            <i data-lucide="lock" class="w-3 h-3"></i>
+                        </button>
+                    </div>
                 </footer>
             </div>
 
@@ -532,7 +540,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <label class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Logo Usaha</label>
                         <button type="button" onclick="clearCustomLogo()" class="text-xs font-bold text-sky-700 hover:underline">
-                            Pakai Logo Tetesan Air
+                            Pakai Logo Default E-NOTA
                         </button>
                     </div>
                     <div class="flex items-center gap-3">
@@ -789,6 +797,111 @@
         </div>
     </div>
 
+    <!-- Modal PIN Admin Kelola SaaS -->
+    <div id="saasPinModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-sky-600"></i>
+                    Akses Kelola SaaS
+                </h3>
+                <button type="button" onclick="closeSaasPinModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Masukkan PIN Admin</label>
+                <input type="password" id="saasPinInput" inputmode="numeric" maxlength="8" placeholder="••••"
+                    onkeydown="if(event.key==='Enter') verifySaasPin()"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center text-xl font-black tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+            <button type="button" onclick="verifySaasPin()" class="w-full bg-slate-900 hover:bg-black text-white py-2.5 rounded-xl text-sm font-extrabold">
+                Buka Panel SaaS
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Panel Admin Kelola SaaS & Generator Link Pembeli -->
+    <div id="saasAdminModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-extrabold text-lg text-slate-800">Kelola SaaS — RASH Studio</h3>
+                    <p class="text-xs sm:text-sm text-slate-500">Daftarkan pembeli Rp29rb & generate link toko otomatis</p>
+                </div>
+                <button type="button" onclick="closeSaasAdminModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="py-4 overflow-y-auto space-y-4 flex-1">
+                <!-- Form Tambah Pembeli & Generate Link -->
+                <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-3">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-sky-900">1. Tambah Pembeli Baru & Buat Link</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="adminStoreName" oninput="autoSuggestAdminStoreId()" placeholder="Nama Toko (mis. Warung Ani)"
+                            class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <input type="text" id="adminOwnerName" placeholder="Nama Pemilik (opsional)"
+                            class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <input type="tel" id="adminWhatsapp" placeholder="No. WA Pembeli (mis. 0812...)"
+                            class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <div class="flex gap-1.5">
+                            <input type="text" id="adminStoreId" placeholder="Kode Toko (Store ID)"
+                                class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono-receipt font-bold uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <button type="button" onclick="randomizeAdminStoreId()" class="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                                Acak
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="adminPaket" class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-slate-700">
+                            <option value="SaaS 29rb">Paket: SaaS 29rb</option>
+                            <option value="SaaS Pro 59rb">Paket: SaaS Pro 59rb</option>
+                            <option value="Demo / Trial">Demo / Trial</option>
+                        </select>
+                        <button type="button" onclick="adminCreateSaasLicense()" id="adminCreateBtn"
+                            class="flex-1 bg-sky-600 hover:bg-sky-700 text-white py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold shadow-xs transition-all">
+                            Aktifkan & Generate Link
+                        </button>
+                    </div>
+
+                    <!-- Hasil Link Siap Kirim -->
+                    <div id="adminGeneratedLinkBox" class="hidden bg-white border border-emerald-300 rounded-xl p-3 space-y-2">
+                        <p class="text-xs font-extrabold text-emerald-700">Link Toko Pembeli Siap Dipakai:</p>
+                        <p id="adminGeneratedLinkText" class="text-xs font-mono-receipt font-bold text-slate-800 break-all bg-slate-50 p-2 rounded-lg border border-slate-200 select-all"></p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="copyAdminGeneratedLink()" class="bg-slate-800 hover:bg-slate-900 text-white py-2 rounded-lg text-xs font-extrabold">
+                                Salin Link
+                            </button>
+                            <button type="button" onclick="sendAdminLinkToWa()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-xs font-extrabold">
+                                Kirim ke WA Pembeli
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Lisensi Terdaftar -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Daftar Pembeli Terdaftar</p>
+                        <button type="button" onclick="loadAdminLicenses()" class="text-xs font-extrabold text-sky-700 hover:underline">
+                            Refresh Daftar
+                        </button>
+                    </div>
+                    <div id="adminLicenseList" class="space-y-2">
+                        <p class="text-xs text-slate-400 italic">Memuat daftar lisensi...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+                <button type="button" onclick="closeSaasAdminModal()" class="bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification (Hanya untuk Salin/Unduh/Simpan) -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white px-5 py-3 rounded-full text-sm font-bold shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50">
         <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
@@ -925,20 +1038,41 @@
             }
         }
 
-        const DEFAULT_STORE_CONFIG = {
-            storeId: getStoreIdFromUrl() || generateStoreId(),
-            gasUrl: DEFAULT_SAAS_GAS_URL,
-            storeName: 'DEPOT ZAM WATER',
-            storeSubtitle: 'Nota Digital Pelanggan',
-            themeId: 'sky',
-            logoDataUrl: '',
-            accountHolder: 'Inammullah',
-            payments: [
-                { id: 'pay1', label: 'BCA', number: '7475179986' },
-                { id: 'pay2', label: 'DANA', number: '085174273313' }
-            ],
-            closingMessage: 'Terima kasih sudah berlangganan!'
-        };
+        const URL_STORE_ID = getStoreIdFromUrl();
+        const IS_SAAS_FRESH_STORE = Boolean(URL_STORE_ID && URL_STORE_ID !== 'ENOTA-DEMO01');
+        const STORE_CONFIG_KEY = URL_STORE_ID ? `enota_cfg_${URL_STORE_ID}` : 'enota_rash_store_config';
+        const PRESETS_STORAGE_KEY = URL_STORE_ID ? `enota_presets_${URL_STORE_ID}` : 'zam_water_presets';
+        const CUSTOMERS_STORAGE_KEY = URL_STORE_ID ? `enota_cust_${URL_STORE_ID}` : 'zam_water_customers';
+        const CONSIGNMENT_PLACES_KEY = URL_STORE_ID ? `enota_places_${URL_STORE_ID}` : 'enota_rash_consignment_places';
+        const HISTORY_STORAGE_KEY = URL_STORE_ID ? `enota_hist_${URL_STORE_ID}` : 'enota_rash_history';
+        const SYNC_QUEUE_KEY = URL_STORE_ID ? `enota_queue_${URL_STORE_ID}` : 'enota_rash_sync_queue';
+
+        const DEFAULT_STORE_CONFIG = IS_SAAS_FRESH_STORE
+            ? {
+                storeId: URL_STORE_ID,
+                gasUrl: DEFAULT_SAAS_GAS_URL,
+                storeName: 'TOKO SAYA',
+                storeSubtitle: 'Nota Digital Pelanggan',
+                themeId: 'sky',
+                logoDataUrl: '',
+                accountHolder: '',
+                payments: [],
+                closingMessage: 'Terima kasih sudah berbelanja!'
+            }
+            : {
+                storeId: URL_STORE_ID || generateStoreId(),
+                gasUrl: DEFAULT_SAAS_GAS_URL,
+                storeName: 'DEPOT ZAM WATER',
+                storeSubtitle: 'Nota Digital Pelanggan',
+                themeId: 'sky',
+                logoDataUrl: '',
+                accountHolder: 'Inammullah',
+                payments: [
+                    { id: 'pay1', label: 'BCA', number: '7475179986' },
+                    { id: 'pay2', label: 'DANA', number: '085174273313' }
+                ],
+                closingMessage: 'Terima kasih sudah berlangganan!'
+            };
 
         const BUSINESS_PRESETS = {
             depot: {
@@ -998,20 +1132,19 @@
         };
 
         function loadStoreConfig() {
-            const urlStoreId = getStoreIdFromUrl();
             try {
-                const raw = localStorage.getItem('enota_rash_store_config');
+                const raw = localStorage.getItem(STORE_CONFIG_KEY);
                 if (!raw) return { ...DEFAULT_STORE_CONFIG, payments: DEFAULT_STORE_CONFIG.payments.map(p => ({ ...p })) };
                 const parsed = JSON.parse(raw);
                 return {
-                    storeId: (urlStoreId || String(parsed.storeId || generateStoreId())).trim().toUpperCase(),
+                    storeId: (URL_STORE_ID || String(parsed.storeId || generateStoreId())).trim().toUpperCase(),
                     gasUrl: String(parsed.gasUrl || DEFAULT_SAAS_GAS_URL).trim(),
                     storeName: String(parsed.storeName || DEFAULT_STORE_CONFIG.storeName),
                     storeSubtitle: String(parsed.storeSubtitle || DEFAULT_STORE_CONFIG.storeSubtitle),
                     themeId: THEME_PALETTES[parsed.themeId] ? parsed.themeId : 'sky',
                     logoDataUrl: typeof parsed.logoDataUrl === 'string' ? parsed.logoDataUrl : '',
-                    accountHolder: String(parsed.accountHolder || DEFAULT_STORE_CONFIG.accountHolder),
-                    payments: Array.isArray(parsed.payments) && parsed.payments.length > 0
+                    accountHolder: String(parsed.accountHolder !== undefined ? parsed.accountHolder : DEFAULT_STORE_CONFIG.accountHolder),
+                    payments: Array.isArray(parsed.payments)
                         ? parsed.payments.filter(p => p && p.label && p.number).map((p, i) => ({
                             id: p.id || ('pay_' + i + '_' + Date.now()),
                             label: String(p.label).trim(),
@@ -1026,7 +1159,7 @@
         }
 
         let storeConfig = loadStoreConfig();
-        localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+        localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
 
         function getActiveTheme() {
             return THEME_PALETTES[storeConfig.themeId] || THEME_PALETTES.sky;
@@ -1035,8 +1168,12 @@
         function getDefaultLogoSvg(colorHex = '#0284c7') {
             return `<svg class="w-full h-full" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect width="100" height="100" rx="22" fill="${colorHex}"/>
-                <path d="M50 18C50 18 25 48 25 63.5C25 77.3 36.2 86 50 86C63.8 86 75 77.3 75 63.5C75 48 50 18 50 18Z" fill="#FFFFFF"/>
-                <path d="M39 62C39 68.5 43.2 73.5 49 74.5" stroke="${colorHex}" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M28 20H58L72 34V80C72 82.2 70.2 84 68 84H28C25.8 84 24 82.2 24 80V24C24 21.8 25.8 20 28 20Z" fill="#FFFFFF"/>
+                <path d="M58 20V34H72L58 20Z" fill="#E0F2FE"/>
+                <rect x="34" y="44" width="28" height="6" rx="3" fill="${colorHex}"/>
+                <rect x="34" y="56" width="20" height="6" rx="3" fill="${colorHex}"/>
+                <circle cx="61" cy="69" r="8.5" fill="#10B981"/>
+                <path d="M57 69L59.8 71.8L65 66.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>`;
         }
 
@@ -1092,11 +1229,16 @@
 
         function loadAndNormalizePresets() {
             try {
-                const raw = localStorage.getItem('zam_water_presets');
-                if (!raw) return DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
+                const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+                if (!raw) {
+                    return IS_SAAS_FRESH_STORE ? [] : DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
+                }
                 const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed) || parsed.length === 0) {
-                    return DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
+                if (!Array.isArray(parsed)) {
+                    return IS_SAAS_FRESH_STORE ? [] : DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
+                }
+                if (parsed.length === 0) {
+                    return IS_SAAS_FRESH_STORE ? [] : DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
                 }
 
                 const map = new Map();
@@ -1129,25 +1271,25 @@
                     }
                 });
                 const result = Array.from(map.values());
-                return result.length > 0 ? result : DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
+                if (result.length > 0) return result;
+                return IS_SAAS_FRESH_STORE ? [] : DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
             } catch (err) {
-                return DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
+                return IS_SAAS_FRESH_STORE ? [] : DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
             }
         }
 
         function loadCustomers() {
             try {
-                const raw = localStorage.getItem('zam_water_customers');
-                if (!raw) return [...DEFAULT_CUSTOMERS];
+                const raw = localStorage.getItem(CUSTOMERS_STORAGE_KEY);
+                if (!raw) return IS_SAAS_FRESH_STORE ? [] : [...DEFAULT_CUSTOMERS];
                 const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_CUSTOMERS];
+                if (!Array.isArray(parsed)) return IS_SAAS_FRESH_STORE ? [] : [...DEFAULT_CUSTOMERS];
+                if (parsed.length === 0) return IS_SAAS_FRESH_STORE ? [] : [...DEFAULT_CUSTOMERS];
+                return parsed;
             } catch (err) {
-                return [...DEFAULT_CUSTOMERS];
+                return IS_SAAS_FRESH_STORE ? [] : [...DEFAULT_CUSTOMERS];
             }
         }
-
-        const CONSIGNMENT_PLACES_KEY = 'enota_rash_consignment_places';
-        const HISTORY_STORAGE_KEY = 'enota_rash_history';
 
         function loadConsignmentPlaces() {
             try {
@@ -1170,7 +1312,7 @@
         }
 
         let presets = loadAndNormalizePresets();
-        localStorage.setItem('zam_water_presets', JSON.stringify(presets));
+        localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
 
         let savedCustomers = loadCustomers();
         let savedConsignmentPlaces = loadConsignmentPlaces();
@@ -1184,7 +1326,6 @@
         let settlingReceiptId = null;
 
         // --- SINKRONISASI GOOGLE APPS SCRIPT (localStorage-first) ---
-        const SYNC_QUEUE_KEY = 'enota_rash_sync_queue';
 
         function loadSyncQueue() {
             try {
@@ -1330,6 +1471,11 @@
                 const json = await res.json();
                 if (json && json.ok) {
                     if (json.licensed) {
+                        if (IS_SAAS_FRESH_STORE && storeConfig.storeName === 'TOKO SAYA' && json.storeName) {
+                            storeConfig.storeName = json.storeName;
+                            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
+                            applyStoreBranding();
+                        }
                         updateGasStatusUI('Lisensi Aktif', 'ok');
                         if (!silent) showToast(`Lisensi ${storeConfig.storeId} Aktif!`);
                     } else {
@@ -1401,18 +1547,18 @@
                         storeConfig.payments = profile.payments;
                     }
                     storeConfig.closingMessage = profile.closingMessage || storeConfig.closingMessage;
-                    localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+                    localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
                 }
 
                 if (Array.isArray(remotePresets) && remotePresets.length > 0) {
-                    localStorage.setItem('zam_water_presets', JSON.stringify(remotePresets));
+                    localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(remotePresets));
                     presets = loadAndNormalizePresets();
                 }
 
                 if (Array.isArray(remoteCustomers) && remoteCustomers.length > 0) {
                     const merged = Array.from(new Set([...remoteCustomers, ...savedCustomers]));
                     savedCustomers = merged;
-                    localStorage.setItem('zam_water_customers', JSON.stringify(savedCustomers));
+                    localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(savedCustomers));
                 }
 
                 if (Array.isArray(remotePlaces) && remotePlaces.length > 0) {
@@ -1537,7 +1683,7 @@
             storeConfig.accountHolder = holderVal;
             storeConfig.closingMessage = msgVal;
 
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             applyStoreBranding();
         }
 
@@ -1546,14 +1692,14 @@
             const urlVal = document.getElementById('cfgGasUrl').value.trim();
             if (idVal) storeConfig.storeId = idVal;
             storeConfig.gasUrl = urlVal;
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             updateGasStatusUI();
         }
 
         function regenerateStoreId() {
             storeConfig.storeId = generateStoreId();
             document.getElementById('cfgStoreId').value = storeConfig.storeId;
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             updateGasStatusUI();
             showToast(`Store ID baru: ${storeConfig.storeId}`);
         }
@@ -1561,7 +1707,7 @@
         function setThemeColor(themeId) {
             if (!THEME_PALETTES[themeId]) return;
             storeConfig.themeId = themeId;
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             updateThemeButtonsUI();
             applyStoreBranding();
         }
@@ -1585,7 +1731,7 @@
             reader.onload = function(e) {
                 storeConfig.logoDataUrl = String(e.target.result || '');
                 document.getElementById('cfgLogoUrl').value = '';
-                localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+                localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
                 applyStoreBranding();
                 showToast('Logo kustom berhasil dipasang');
             };
@@ -1595,7 +1741,7 @@
         function handleLogoUrlInput(urlVal) {
             const clean = String(urlVal || '').trim();
             storeConfig.logoDataUrl = clean;
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             applyStoreBranding();
         }
 
@@ -1603,9 +1749,9 @@
             storeConfig.logoDataUrl = '';
             document.getElementById('cfgLogoUrl').value = '';
             document.getElementById('cfgLogoFile').value = '';
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             applyStoreBranding();
-            showToast('Kembali ke logo default tetesan air');
+            showToast('Kembali ke logo default E-NOTA');
         }
 
         function renderPaymentMethodsList() {
@@ -1642,14 +1788,14 @@
             });
             labelEl.value = '';
             numEl.value = '';
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             renderPaymentMethodsList();
             applyStoreBranding();
         }
 
         function removePaymentMethod(id) {
             storeConfig.payments = storeConfig.payments.filter(p => p.id !== id);
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             renderPaymentMethodsList();
             applyStoreBranding();
         }
@@ -1665,8 +1811,8 @@
             };
             presets = selected.presets.map(p => ({ ...p, prices: [...p.prices] }));
             cart = [];
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
-            localStorage.setItem('zam_water_presets', JSON.stringify(presets));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
+            localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
             renderCart();
             openStoreModal();
             applyStoreBranding();
@@ -1681,7 +1827,7 @@
                 gasUrl: storeConfig.gasUrl,
                 payments: DEFAULT_STORE_CONFIG.payments.map(p => ({ ...p }))
             };
-            localStorage.setItem('enota_rash_store_config', JSON.stringify(storeConfig));
+            localStorage.setItem(STORE_CONFIG_KEY, JSON.stringify(storeConfig));
             openStoreModal();
             applyStoreBranding();
             showToast('Profil toko direset ke pengaturan awal');
@@ -1800,7 +1946,7 @@
             const exists = savedCustomers.some(c => c.toLowerCase() === clean.toLowerCase());
             if (!exists) {
                 savedCustomers.unshift(clean);
-                localStorage.setItem('zam_water_customers', JSON.stringify(savedCustomers));
+                localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(savedCustomers));
                 if (badge) {
                     badge.textContent = 'Tersimpan';
                     badge.classList.remove('hidden');
@@ -1934,8 +2080,27 @@
             if (!grid) return;
 
             if (!Array.isArray(presets) || presets.length === 0) {
+                if (IS_SAAS_FRESH_STORE) {
+                    grid.innerHTML = `
+                        <div class="text-center py-6 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-3">
+                            <div>
+                                <p class="text-sm sm:text-base font-extrabold text-slate-700">Daftar Produk Masih Kosong</p>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tambahkan produk usaha Anda sendiri atau pakai contoh preset siap pakai.</p>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button type="button" onclick="openPresetModal()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                                    + Tambah Produk
+                                </button>
+                                <button type="button" onclick="openStoreModal()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                                    Pilih Preset Usaha
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
                 presets = DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
-                localStorage.setItem('zam_water_presets', JSON.stringify(presets));
+                localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
             }
 
             const sectionsHtml = CATEGORY_CONFIG.map(cat => {
@@ -2175,6 +2340,7 @@
             const paidAmount = parseInt(document.getElementById('paidAmountInput').value, 10) || 0;
             const subtotal = cart.reduce((sum, item) => sum + (getSoldQty(item) * item.price), 0);
             const remaining = Math.max(0, subtotal - paidAmount);
+            const changeAmount = paidAmount > subtotal ? paidAmount - subtotal : 0;
 
             return {
                 receiptType,
@@ -2183,6 +2349,7 @@
                 paidAmount,
                 subtotal,
                 remaining,
+                changeAmount,
                 status: paymentStatus,
                 items: cart
             };
@@ -2233,7 +2400,11 @@
 
             if (data.paidAmount > 0) {
                 lines.push(`SUDAH BAYAR            : ${formatRupiah(data.paidAmount)}`);
-                lines.push(`SISA TAGIHAN           : ${formatRupiah(data.remaining)}`);
+                if (data.changeAmount > 0) {
+                    lines.push(`KEMBALIAN              : ${formatRupiah(data.changeAmount)}`);
+                } else {
+                    lines.push(`SISA TAGIHAN           : ${formatRupiah(data.remaining)}`);
+                }
             }
 
             if (storeConfig.payments && storeConfig.payments.length > 0) {
@@ -2298,12 +2469,38 @@
             document.getElementById('cardTotal').textContent = formatRupiah(data.subtotal);
 
             const dpSection = document.getElementById('cardDpSection');
+            const balanceRow = document.getElementById('cardBalanceRow');
+            const remainingLabel = document.getElementById('cardRemainingLabel');
+            const liveHint = document.getElementById('livePaymentHint');
+
             if (data.paidAmount > 0) {
                 dpSection.classList.remove('hidden');
                 document.getElementById('cardPaid').textContent = formatRupiah(data.paidAmount);
-                document.getElementById('cardRemaining').textContent = formatRupiah(data.remaining);
+                if (data.changeAmount > 0) {
+                    balanceRow.className = 'flex justify-between items-center text-emerald-600 font-extrabold text-base sm:text-lg';
+                    remainingLabel.textContent = 'Kembalian';
+                    document.getElementById('cardRemaining').textContent = formatRupiah(data.changeAmount);
+                    if (liveHint) {
+                        liveHint.textContent = `Kembalian: ${formatRupiah(data.changeAmount)}`;
+                        liveHint.className = 'text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700';
+                    }
+                } else {
+                    balanceRow.className = 'flex justify-between items-center text-rose-600 font-extrabold text-base sm:text-lg';
+                    remainingLabel.textContent = 'Sisa Tagihan';
+                    document.getElementById('cardRemaining').textContent = formatRupiah(data.remaining);
+                    if (liveHint) {
+                        if (data.remaining > 0) {
+                            liveHint.textContent = `Sisa: ${formatRupiah(data.remaining)}`;
+                            liveHint.className = 'text-xs font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-700';
+                        } else {
+                            liveHint.textContent = 'Uang Pas';
+                            liveHint.className = 'text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700';
+                        }
+                    }
+                }
             } else {
                 dpSection.classList.add('hidden');
+                if (liveHint) liveHint.classList.add('hidden');
             }
         }
 
@@ -2339,8 +2536,8 @@
             return lines;
         }
 
-        function drawDefaultWaterDroplet(ctx, badgeX, badgeY, badgeSize, colorHex) {
-            const pad = 10;
+        function drawDefaultEnotaLogo(ctx, badgeX, badgeY, badgeSize, colorHex) {
+            const pad = 8;
             const innerX = badgeX + pad;
             const innerY = badgeY + pad;
             const innerSize = badgeSize - pad * 2;
@@ -2348,18 +2545,50 @@
             ctx.fillStyle = colorHex;
             ctx.fill();
 
-            const cx = innerX + innerSize / 2;
-            const topY = innerY + 7;
-            const bottomY = innerY + innerSize - 7;
-            const r = innerSize * 0.27;
-
+            const s = innerSize / 100;
+            // Kertas Nota Putih
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(cx, topY);
-            ctx.bezierCurveTo(cx + r * 1.4, topY + innerSize * 0.35, cx + r * 1.15, bottomY, cx, bottomY);
-            ctx.bezierCurveTo(cx - r * 1.15, bottomY, cx - r * 1.4, topY + innerSize * 0.35, cx, topY);
+            ctx.moveTo(innerX + 28 * s, innerY + 20 * s);
+            ctx.lineTo(innerX + 58 * s, innerY + 20 * s);
+            ctx.lineTo(innerX + 72 * s, innerY + 34 * s);
+            ctx.lineTo(innerX + 72 * s, innerY + 80 * s);
+            ctx.lineTo(innerX + 24 * s, innerY + 80 * s);
+            ctx.lineTo(innerX + 24 * s, innerY + 20 * s);
             ctx.closePath();
             ctx.fill();
+
+            // Lipatan Sudut
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath();
+            ctx.moveTo(innerX + 58 * s, innerY + 20 * s);
+            ctx.lineTo(innerX + 58 * s, innerY + 34 * s);
+            ctx.lineTo(innerX + 72 * s, innerY + 34 * s);
+            ctx.closePath();
+            ctx.fill();
+
+            // Garis Teks Nota
+            ctx.fillStyle = colorHex;
+            drawRoundRect(ctx, innerX + 33 * s, innerY + 44 * s, 28 * s, 6 * s, 3 * s);
+            ctx.fill();
+            drawRoundRect(ctx, innerX + 33 * s, innerY + 56 * s, 20 * s, 6 * s, 3 * s);
+            ctx.fill();
+
+            // Lencana Centang Hijau
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(innerX + 61 * s, innerY + 69 * s, 9 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(1.5, 2.8 * s);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(innerX + 56.5 * s, innerY + 69 * s);
+            ctx.lineTo(innerX + 59.8 * s, innerY + 72.2 * s);
+            ctx.lineTo(innerX + 65.5 * s, innerY + 66 * s);
+            ctx.stroke();
         }
 
         async function generateReceiptCanvasAsync() {
@@ -2426,7 +2655,7 @@
                 const pad = 7;
                 ctx.drawImage(customLogoImg, badgeX + pad, badgeY + pad, badgeSize - pad * 2, badgeSize - pad * 2);
             } else {
-                drawDefaultWaterDroplet(ctx, badgeX, badgeY, badgeSize, theme.primaryHex);
+                drawDefaultEnotaLogo(ctx, badgeX, badgeY, badgeSize, theme.primaryHex);
             }
 
             const textStartX = badgeX + badgeSize + 16;
@@ -2575,12 +2804,21 @@
 
                 curY += 26;
                 ctx.font = '800 17px Inter, sans-serif';
-                ctx.fillStyle = '#e11d48';
-                ctx.textAlign = 'left';
-                ctx.fillText('SISA TAGIHAN', padding, curY);
+                if (data.changeAmount > 0) {
+                    ctx.fillStyle = '#059669';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('KEMBALIAN', padding, curY);
 
-                ctx.textAlign = 'right';
-                ctx.fillText(formatRupiah(data.remaining), width - padding, curY);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(formatRupiah(data.changeAmount), width - padding, curY);
+                } else {
+                    ctx.fillStyle = '#e11d48';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('SISA TAGIHAN', padding, curY);
+
+                    ctx.textAlign = 'right';
+                    ctx.fillText(formatRupiah(data.remaining), width - padding, curY);
+                }
             }
 
             curY += 26;
@@ -2626,9 +2864,14 @@
         }
 
         function buildImageShareCaption(data) {
-            const totalLine = data.paidAmount > 0
-                ? `Total: ${formatRupiah(data.subtotal)} | Sisa: *${formatRupiah(data.remaining)}*`
-                : `${data.receiptType === 'konsinyasi' ? 'Total Setoran' : 'Total Tagihan'}: *${formatRupiah(data.subtotal)}*`;
+            let totalLine = `${data.receiptType === 'konsinyasi' ? 'Total Setoran' : 'Total Tagihan'}: *${formatRupiah(data.subtotal)}*`;
+            if (data.paidAmount > 0) {
+                if (data.changeAmount > 0) {
+                    totalLine = `Total: ${formatRupiah(data.subtotal)} | Bayar: ${formatRupiah(data.paidAmount)} | Kembalian: *${formatRupiah(data.changeAmount)}*`;
+                } else {
+                    totalLine = `Total: ${formatRupiah(data.subtotal)} | Sisa: *${formatRupiah(data.remaining)}*`;
+                }
+            }
 
             const prefix = data.receiptType === 'konsinyasi' ? 'Nota Konsinyasi' : 'Nota';
             const lines = [
@@ -2846,7 +3089,7 @@
                 showToast('Produk baru berhasil ditambahkan');
             }
 
-            localStorage.setItem('zam_water_presets', JSON.stringify(presets));
+            localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
             nameEl.value = '';
             priceEl.value = '';
             if (catEl) catEl.value = 'auto';
@@ -2867,7 +3110,7 @@
             const preset = presets.find(p => p.id === presetId);
             if (!preset || preset.prices.length <= 1) return;
             preset.prices = preset.prices.filter(pr => pr !== priceToRemove);
-            localStorage.setItem('zam_water_presets', JSON.stringify(presets));
+            localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
             renderPresetManageList();
             renderPresets();
             syncToGas('sync_presets', { presets: presets });
@@ -2875,7 +3118,7 @@
 
         function deletePreset(id) {
             presets = presets.filter(p => p.id !== id);
-            localStorage.setItem('zam_water_presets', JSON.stringify(presets));
+            localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
             renderPresetManageList();
             renderPresets();
             syncToGas('sync_presets', { presets: presets });
@@ -2883,7 +3126,7 @@
 
         function resetDefaultPresets() {
             presets = DEFAULT_PRESETS.map(p => ({ ...p, prices: [...p.prices] }));
-            localStorage.setItem('zam_water_presets', JSON.stringify(presets));
+            localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
             renderPresetManageList();
             renderPresets();
             syncToGas('sync_presets', { presets: presets });
@@ -3285,7 +3528,7 @@
         function setupPWAManifest() {
             try {
                 const theme = getActiveTheme();
-                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${theme.primaryHex}"/><path d="M50 18C50 18 25 48 25 63.5C25 77.3 36.2 86 50 86C63.8 86 75 77.3 75 63.5C75 48 50 18 50 18Z" fill="#FFFFFF"/></svg>`;
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${theme.primaryHex}"/><path d="M28 20H58L72 34V80C72 82.2 70.2 84 68 84H28C25.8 84 24 82.2 24 80V24C24 21.8 25.8 20 28 20Z" fill="#FFFFFF"/><path d="M58 20V34H72" fill="#BAE6FD"/><rect x="34" y="44" width="28" height="6" rx="3" fill="${theme.primaryHex}"/><rect x="34" y="56" width="20" height="6" rx="3" fill="${theme.primaryHex}"/><circle cx="61" cy="69" r="8.5" fill="#10B981"/><path d="M57 69L59.8 71.8L65 66.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
                 const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
                 const manifest = {
                     name: `E-NOTA by RASH Studio - ${storeConfig.storeName}`,
@@ -3311,6 +3554,243 @@
             flushSyncQueue();
         });
 
+        // --- PANEL KELOLA SAAS ADMIN (TERSEMBUNYI, PIN: 9999) ---
+        const SAAS_ADMIN_PIN = '9999';
+        let adminVerifiedPin = '';
+        let lastGeneratedBuyerLink = '';
+        let lastGeneratedBuyerWa = '';
+        let lastGeneratedBuyerStoreName = '';
+
+        function openSaasAdminPrompt() {
+            if (URL_STORE_ID) return;
+            const inp = document.getElementById('saasPinInput');
+            if (inp) inp.value = '';
+            document.getElementById('saasPinModal').classList.remove('hidden');
+            setTimeout(() => { if (inp) inp.focus(); }, 100);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSaasPinModal() {
+            document.getElementById('saasPinModal').classList.add('hidden');
+        }
+
+        function verifySaasPin() {
+            const inp = document.getElementById('saasPinInput');
+            const pin = String(inp ? inp.value : '').trim();
+            if (pin !== SAAS_ADMIN_PIN) {
+                showToast('PIN Admin salah!');
+                if (inp) {
+                    inp.value = '';
+                    inp.focus();
+                }
+                return;
+            }
+            adminVerifiedPin = pin;
+            closeSaasPinModal();
+            openSaasAdminModal();
+        }
+
+        function openSaasAdminModal() {
+            randomizeAdminStoreId();
+            document.getElementById('saasAdminModal').classList.remove('hidden');
+            loadAdminLicenses();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSaasAdminModal() {
+            document.getElementById('saasAdminModal').classList.add('hidden');
+        }
+
+        function autoSuggestAdminStoreId() {
+            const nameEl = document.getElementById('adminStoreName');
+            const idEl = document.getElementById('adminStoreId');
+            if (!nameEl || !idEl) return;
+            const slug = String(nameEl.value || '')
+                .toUpperCase()
+                .replace(/[^A-Z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 12);
+            const suffix = Math.floor(10 + Math.random() * 89);
+            idEl.value = slug ? `${slug}-${suffix}` : generateStoreId();
+        }
+
+        function randomizeAdminStoreId() {
+            const idEl = document.getElementById('adminStoreId');
+            if (idEl) idEl.value = generateStoreId();
+        }
+
+        function buildBuyerSaasLink(storeId) {
+            const cleanId = encodeURIComponent(String(storeId || '').trim().toUpperCase());
+            if (window.location.protocol.startsWith('http')) {
+                return `${window.location.origin}${window.location.pathname}?store=${cleanId}`;
+            }
+            return `https://rashwebapp.github.io/e-nota-rash-studio/?store=${cleanId}`;
+        }
+
+        async function adminCreateSaasLicense() {
+            const storeName = String(document.getElementById('adminStoreName').value || '').trim();
+            const ownerName = String(document.getElementById('adminOwnerName').value || '').trim();
+            const whatsapp = String(document.getElementById('adminWhatsapp').value || '').trim();
+            const targetStoreId = String(document.getElementById('adminStoreId').value || '').trim().toUpperCase();
+            const paket = String(document.getElementById('adminPaket').value || 'SaaS 29rb');
+
+            if (!storeName || !targetStoreId) {
+                showToast('Isi Nama Toko dan Kode Toko (Store ID)');
+                return;
+            }
+            if (!hasValidGasUrl()) {
+                showToast('URL GAS belum diatur!');
+                return;
+            }
+
+            const btn = document.getElementById('adminCreateBtn');
+            const origText = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Menyimpan...';
+            }
+
+            try {
+                await postToGas('admin_upsert_license', {
+                    pin: adminVerifiedPin || SAAS_ADMIN_PIN,
+                    targetStoreId,
+                    storeName,
+                    ownerName,
+                    whatsapp,
+                    paket,
+                    status: 'AKTIF'
+                });
+
+                const link = buildBuyerSaasLink(targetStoreId);
+                lastGeneratedBuyerLink = link;
+                lastGeneratedBuyerWa = whatsapp;
+                lastGeneratedBuyerStoreName = storeName;
+
+                document.getElementById('adminGeneratedLinkText').textContent = link;
+                document.getElementById('adminGeneratedLinkBox').classList.remove('hidden');
+
+                document.getElementById('adminStoreName').value = '';
+                document.getElementById('adminOwnerName').value = '';
+                document.getElementById('adminWhatsapp').value = '';
+                randomizeAdminStoreId();
+
+                showToast(`Toko ${targetStoreId} aktif & link dibuat!`);
+                loadAdminLicenses();
+            } catch (err) {
+                showToast(err && err.message ? err.message : 'Gagal mendaftarkan toko');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link berhasil disalin!');
+            } catch (e) {
+                showToast('Gagal menyalin link');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyAdminGeneratedLink() {
+            if (!lastGeneratedBuyerLink) return;
+            copyTextFallback(lastGeneratedBuyerLink);
+        }
+
+        function sendAdminLinkToWa() {
+            if (!lastGeneratedBuyerLink) return;
+            let phone = String(lastGeneratedBuyerWa || '').replace(/\D/g, '');
+            if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+            const msg = [
+                `Halo Kak! Terima kasih sudah memesan *E-NOTA by RASH Studio* (${lastGeneratedBuyerStoreName}).`,
+                '',
+                'Berikut link aplikasi kasir & nota digital khusus toko Kakak (langsung pakai tanpa install rumit):',
+                lastGeneratedBuyerLink,
+                '',
+                'Tips: Buka link di Chrome/Safari HP lalu pilih *Tambahkan ke Layar Utama* agar tampil seperti aplikasi.',
+                'Jika butuh bantuan, balas chat ini ya Kak!'
+            ].join('\n');
+            const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        async function loadAdminLicenses() {
+            const container = document.getElementById('adminLicenseList');
+            if (!container) return;
+            if (!hasValidGasUrl()) {
+                container.innerHTML = `<p class="text-xs text-rose-500">URL Web App GAS belum diatur.</p>`;
+                return;
+            }
+            container.innerHTML = `<p class="text-xs text-slate-400 italic">Memuat daftar pembeli...</p>`;
+            try {
+                const url = `${storeConfig.gasUrl}?action=admin_list_licenses&pin=${encodeURIComponent(adminVerifiedPin || SAAS_ADMIN_PIN)}`;
+                const res = await fetch(url);
+                const json = await res.json();
+                if (!json || !json.ok) throw new Error((json && json.message) || 'Gagal memuat daftar');
+
+                const list = Array.isArray(json.licenses) ? json.licenses : [];
+                if (list.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada pembeli terdaftar.</p>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(item => {
+                    const isAktif = item.status === 'AKTIF';
+                    const nextStatus = isAktif ? 'NONAKTIF' : 'AKTIF';
+                    const link = buildBuyerSaasLink(item.storeId);
+                    return `
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-mono-receipt text-xs font-black text-slate-900">${item.storeId}</span>
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isAktif ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${item.status}</span>
+                                    <span class="text-[10px] font-bold text-slate-500">${item.paket || 'SaaS 29rb'}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm font-extrabold text-slate-800 truncate mt-0.5">${item.storeName || '-'}</p>
+                                ${item.ownerName || item.whatsapp ? `<p class="text-[11px] font-medium text-slate-500 truncate">${item.ownerName || ''} ${item.whatsapp ? '• ' + item.whatsapp : ''}</p>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="copyTextFallback('${link.replace(/'/g, "\\'")}')"
+                                    class="px-2.5 py-1.5 bg-white hover:bg-sky-50 border border-slate-200 rounded-lg text-[11px] font-extrabold text-slate-700">
+                                    Salin Link
+                                </button>
+                                <button type="button" onclick="toggleAdminLicenseStatus('${item.storeId}', '${nextStatus}')"
+                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold ${isAktif ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                                    ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                container.innerHTML = `<p class="text-xs text-rose-600 font-semibold">${err && err.message ? err.message : 'Gagal memuat daftar lisensi. Pastikan Code.gs sudah di-deploy versi baru.'}</p>`;
+            }
+        }
+
+        async function toggleAdminLicenseStatus(targetStoreId, nextStatus) {
+            try {
+                await postToGas('admin_toggle_license', {
+                    pin: adminVerifiedPin || SAAS_ADMIN_PIN,
+                    targetStoreId,
+                    nextStatus
+                });
+                showToast(`Status ${targetStoreId} diubah jadi ${nextStatus}`);
+                loadAdminLicenses();
+            } catch (err) {
+                showToast('Gagal mengubah status lisensi');
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             setupPWAManifest();
             setTodayDate();
@@ -3320,6 +3800,14 @@
             updateReceipt();
             flushSyncQueue();
             verifySaasLicense(true);
+            const adminTrigger = document.getElementById('saasAdminTriggerBtn');
+            if (adminTrigger) {
+                if (URL_STORE_ID) {
+                    adminTrigger.remove();
+                } else {
+                    adminTrigger.classList.remove('hidden');
+                }
+            }
             if (window.lucide) {
                 lucide.createIcons();
             }

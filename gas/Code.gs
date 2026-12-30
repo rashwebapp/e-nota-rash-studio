@@ -9,6 +9,7 @@ const APP_FOLDER_NAME = 'E-NOTA by RASH Studio';
 const APP_SPREADSHEET_NAME = 'Database E-NOTA by RASH Studio';
 const PROP_SPREADSHEET_ID = 'ENOTA_SPREADSHEET_ID';
 const PROP_FOLDER_ID = 'ENOTA_FOLDER_ID';
+const ADMIN_PIN = '9999';
 
 const SHEET_NAMES = {
   LICENSE: 'Lisensi_Toko',
@@ -219,6 +220,72 @@ function sanitizeStoreId_(storeId) {
   return clean || 'DEFAULT-STORE';
 }
 
+function listLicenses_() {
+  const sheet = getOrCreateSheet_(SHEET_NAMES.LICENSE);
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return [];
+  const rows = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+  const list = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const sid = String(rows[i][0] || '').trim().toUpperCase();
+    if (!sid) continue;
+    list.push({
+      storeId: sid,
+      storeName: String(rows[i][1] || ''),
+      ownerName: String(rows[i][2] || ''),
+      whatsapp: String(rows[i][3] || ''),
+      paket: String(rows[i][4] || 'SaaS 29rb'),
+      status: String(rows[i][5] || 'AKTIF').trim().toUpperCase(),
+      notes: String(rows[i][6] || ''),
+      createdAt: String(rows[i][7] || '')
+    });
+  }
+  return list;
+}
+
+function upsertLicense_(payload) {
+  const sheet = getOrCreateSheet_(SHEET_NAMES.LICENSE);
+  const sid = sanitizeStoreId_(payload.targetStoreId || payload.storeId);
+  const storeName = String(payload.storeName || 'Toko Baru').trim();
+  const ownerName = String(payload.ownerName || '').trim();
+  const whatsapp = String(payload.whatsapp || '').trim();
+  const paket = String(payload.paket || 'SaaS 29rb').trim();
+  const status = String(payload.status || 'AKTIF').trim().toUpperCase();
+  const notes = String(payload.notes || 'Dibuat via Panel Kelola SaaS').trim();
+  const nowIso = new Date().toISOString();
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0] || '').trim().toUpperCase() === sid) {
+        sheet.getRange(i + 2, 1, 1, 8).setValues([[sid, storeName, ownerName, whatsapp, paket, status, notes, nowIso]]);
+        return { updated: true, storeId: sid, status: status };
+      }
+    }
+  }
+
+  sheet.appendRow([sid, storeName, ownerName, whatsapp, paket, status, notes, nowIso]);
+  return { inserted: true, storeId: sid, status: status };
+}
+
+function toggleLicenseStatus_(targetStoreId, nextStatus) {
+  const sheet = getOrCreateSheet_(SHEET_NAMES.LICENSE);
+  const sid = sanitizeStoreId_(targetStoreId);
+  const status = String(nextStatus || 'AKTIF').trim().toUpperCase();
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0] || '').trim().toUpperCase() === sid) {
+        sheet.getRange(i + 2, 6).setValue(status);
+        return { updated: true, storeId: sid, status: status };
+      }
+    }
+  }
+  return { updated: false, storeId: sid };
+}
+
 function checkLicense_(storeId) {
   const sheet = getOrCreateSheet_(SHEET_NAMES.LICENSE);
   const lastRow = sheet.getLastRow();
@@ -292,6 +359,18 @@ function doGet(e) {
       });
     }
 
+    if (action === 'admin_list_licenses') {
+      const pin = String(params.pin || '').trim();
+      if (pin !== ADMIN_PIN) {
+        return jsonResponse_({ ok: false, error: 'PIN_SALAH', message: 'PIN Admin tidak valid.' });
+      }
+      return jsonResponse_({
+        ok: true,
+        licenses: listLicenses_(),
+        serverTime: new Date().toISOString()
+      });
+    }
+
     return jsonResponse_({
       ok: false,
       error: 'Action GET tidak dikenali: ' + action
@@ -321,6 +400,22 @@ function doPost(e) {
 
     if (!action) {
       return jsonResponse_({ ok: false, error: 'Parameter action wajib diisi.' });
+    }
+
+    if (action === 'admin_upsert_license') {
+      if (String(payload.pin || '').trim() !== ADMIN_PIN) {
+        return jsonResponse_({ ok: false, error: 'PIN_SALAH', message: 'PIN Admin tidak valid.' });
+      }
+      const res = upsertLicense_(payload);
+      return jsonResponse_({ ok: true, action: action, result: res, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'admin_toggle_license') {
+      if (String(payload.pin || '').trim() !== ADMIN_PIN) {
+        return jsonResponse_({ ok: false, error: 'PIN_SALAH', message: 'PIN Admin tidak valid.' });
+      }
+      const res = toggleLicenseStatus_(payload.targetStoreId, payload.nextStatus);
+      return jsonResponse_({ ok: true, action: action, result: res, serverTime: new Date().toISOString() });
     }
 
     const lic = checkLicense_(storeId);
