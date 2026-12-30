@@ -60,18 +60,22 @@
                     <p id="headerStoreSubtitle" class="text-xs sm:text-sm text-white/90 font-medium truncate">Nota Digital & Gambar • E-NOTA by RASH Studio</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="openStoreModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 backdrop-blur-xs">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="openHistoryModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 backdrop-blur-xs">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Riwayat</span>
+                </button>
+                <button type="button" onclick="openStoreModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 backdrop-blur-xs">
                     <i data-lucide="store" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Profil Toko</span>
                     <span class="sm:hidden">Toko</span>
                 </button>
-                <button type="button" onclick="openPresetModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 backdrop-blur-xs">
+                <button type="button" onclick="openPresetModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 backdrop-blur-xs">
                     <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Atur Menu</span>
                     <span class="sm:hidden">Menu</span>
                 </button>
-                <button type="button" onclick="resetForm()" id="newReceiptBtn" class="bg-white text-sky-700 hover:bg-sky-50 active:scale-95 transition-all px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-xs">
+                <button type="button" onclick="resetForm()" id="newReceiptBtn" class="bg-white text-sky-700 hover:bg-sky-50 active:scale-95 transition-all px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-xs">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     <span>Baru</span>
                 </button>
@@ -103,6 +107,18 @@
                         </div>
                     </div>
 
+                    <!-- Pilih Jenis Nota: Biasa atau Konsinyasi -->
+                    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                        <button type="button" id="typeBiasaBtn" onclick="setReceiptType('biasa')"
+                            class="py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-xs transition-all">
+                            Nota Biasa
+                        </button>
+                        <button type="button" id="typeKonsinyasiBtn" onclick="setReceiptType('konsinyasi')"
+                            class="py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition-all">
+                            Konsinyasi (Titip Jual)
+                        </button>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <!-- Tanggal -->
                         <div>
@@ -118,10 +134,10 @@
                             </div>
                         </div>
 
-                        <!-- Nama Pelanggan dengan Autocomplete -->
+                        <!-- Nama Pelanggan / Tempat Penitipan dengan Autocomplete -->
                         <div class="relative">
                             <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-sm font-bold text-slate-700">Nama Pelanggan</label>
+                                <label id="partyInputLabel" class="block text-sm font-bold text-slate-700">Nama Pelanggan</label>
                                 <span id="savedCustomerBadge" class="hidden text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Tersimpan</span>
                             </div>
                             <div class="relative flex items-center">
@@ -211,17 +227,21 @@
 
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1.5">Status Pembayaran</label>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 <button type="button" onclick="setPaymentStatus('')" id="statusNoneBtn"
-                                    class="py-2.5 px-2 rounded-xl text-sm font-bold border border-sky-600 bg-sky-50 text-sky-700 transition-all">
+                                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-sky-600 bg-sky-50 text-sky-700 transition-all">
                                     Normal
                                 </button>
+                                <button type="button" onclick="setPaymentStatus('TITIP JUAL')" id="statusTitipBtn"
+                                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
+                                    TITIP JUAL
+                                </button>
                                 <button type="button" onclick="setPaymentStatus('LUNAS')" id="statusLunasBtn"
-                                    class="py-2.5 px-2 rounded-xl text-sm font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
+                                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
                                     LUNAS
                                 </button>
                                 <button type="button" onclick="setPaymentStatus('BELUM LUNAS')" id="statusHutangBtn"
-                                    class="py-2.5 px-2 rounded-xl text-sm font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
+                                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
                                     HUTANG
                                 </button>
                             </div>
@@ -273,12 +293,16 @@
 
                                 <!-- Info Tanggal & Pelanggan -->
                                 <div class="px-5 pt-4 pb-3.5 space-y-2 text-sm sm:text-[15px] border-b border-dashed border-slate-200">
+                                    <div id="cardTypeRow" class="hidden flex justify-between items-center pb-0.5">
+                                        <span class="text-slate-500 font-semibold">Jenis Nota</span>
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wide bg-indigo-100 text-indigo-800">KONSINYASI</span>
+                                    </div>
                                     <div class="flex justify-between items-center gap-2">
                                         <span class="text-slate-500 font-semibold">Tanggal</span>
                                         <span id="cardDate" class="font-bold text-slate-800">-</span>
                                     </div>
                                     <div class="flex justify-between items-start gap-3">
-                                        <span class="text-slate-500 font-semibold shrink-0">Pelanggan</span>
+                                        <span id="cardPartyLabel" class="text-slate-500 font-semibold shrink-0">Pelanggan</span>
                                         <span id="cardCustomer" class="font-extrabold text-slate-900 text-right leading-snug">-</span>
                                     </div>
                                     <div id="cardStatusRow" class="hidden flex justify-between items-center pt-1">
@@ -449,6 +473,19 @@
             </div>
 
             <div class="py-4 overflow-y-auto space-y-4 flex-1">
+                <!-- Aktivator Lisensi Pro -->
+                <div id="enotaLicenseCard" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Status Lisensi E-NOTA</span>
+                        <span id="enotaLicenseBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">BASIC</span>
+                    </div>
+                    <p id="enotaLicenseNote" class="text-[11px] text-amber-900">Mode Basic: Buat nota gambar &amp; teks WA aktif. Ubah Nama Toko, Logo Kustom, Rekening &amp; Sync Google Sheets khusus versi PRO.</p>
+                    <div id="enotaLicenseForm" class="flex gap-2">
+                        <input type="text" id="enotaLicenseInput" placeholder="Token: RASH-ENOTA-PRO-..." class="flex-1 bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="button" onclick="activateEnotaPro()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">Aktifkan</button>
+                    </div>
+                </div>
+
                 <!-- Preset Contoh Usaha Siap Pakai -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
                     <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Preset Contoh Usaha (1x Klik):</p>
@@ -546,36 +583,30 @@
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
                 </div>
 
-                <!-- Pengaturan Sinkronisasi Google Sheets (GAS) & Store ID -->
+                <!-- Pengaturan Lisensi SaaS & Sinkronisasi Cloud -->
                 <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Sinkronisasi Google Sheets (GAS)</p>
-                            <p class="text-[11px] font-medium text-sky-800/80">Pola localStorage-first: tetap cepat offline, otomatis sync saat online.</p>
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Lisensi SaaS & Sinkronisasi Cloud</p>
+                            <p class="text-[11px] font-medium text-sky-800/80">Masukkan Kode Toko (Store ID) dari RASH Studio untuk sync otomatis.</p>
                         </div>
                         <span id="gasStatusBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 shrink-0">Lokal Saja</span>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Store ID (Isolasi Data Toko)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Toko / Store ID</label>
                         <div class="flex gap-2">
                             <input type="text" id="cfgStoreId" oninput="syncGasConfigToState()" placeholder="Contoh: ENOTA-TOKO01"
-                                class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono-receipt font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono-receipt font-bold text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
                             <button type="button" onclick="regenerateStoreId()" class="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shrink-0">
                                 Acak ID
                             </button>
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script</label>
-                        <input type="url" id="cfgGasUrl" oninput="syncGasConfigToState()" placeholder="https://script.google.com/macros/s/.../exec"
-                            class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono-receipt text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
-                    </div>
-
                     <div class="grid grid-cols-3 gap-2">
                         <button type="button" onclick="testGasConnection()" class="bg-white hover:bg-sky-100 border border-sky-200 text-sky-800 rounded-xl py-2 px-2 text-xs font-extrabold transition-all">
-                            Tes Koneksi
+                            Cek Lisensi
                         </button>
                         <button type="button" onclick="pushAllToGas()" class="bg-sky-600 hover:bg-sky-700 text-white rounded-xl py-2 px-2 text-xs font-extrabold transition-all">
                             Kirim Semua
@@ -584,6 +615,14 @@
                             Tarik Data
                         </button>
                     </div>
+
+                    <details class="pt-1">
+                        <summary class="text-[11px] font-bold text-sky-800 cursor-pointer hover:underline select-none">Pengaturan Lanjutan (URL Server GAS Pribadi)</summary>
+                        <div class="mt-2">
+                            <input type="url" id="cfgGasUrl" oninput="syncGasConfigToState()" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono-receipt text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                    </details>
                 </div>
             </div>
 
@@ -643,6 +682,108 @@
                 </button>
                 <button type="button" onclick="closePresetModal()" class="bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold">
                     Selesai
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Riwayat Nota -->
+    <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-extrabold text-lg text-slate-800">Riwayat Nota & Konsinyasi</h3>
+                    <p class="text-xs sm:text-sm text-slate-500">Cari transaksi lama, muat ulang, atau hitung setoran titip jual</p>
+                </div>
+                <button type="button" onclick="closeHistoryModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Ringkasan -->
+            <div class="grid grid-cols-3 gap-2 py-3 border-b border-slate-100">
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-center">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase">Total Nota</p>
+                    <p id="histStatCount" class="text-base sm:text-lg font-black text-slate-900">0</p>
+                </div>
+                <div class="bg-sky-50 border border-sky-200/80 rounded-xl p-2.5 text-center">
+                    <p class="text-[11px] font-bold text-sky-700 uppercase">Total Nilai</p>
+                    <p id="histStatTotal" class="text-sm sm:text-base font-black text-sky-800 truncate">Rp0</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200/80 rounded-xl p-2.5 text-center">
+                    <p class="text-[11px] font-bold text-indigo-700 uppercase">Titip Aktif</p>
+                    <p id="histStatConsign" class="text-base sm:text-lg font-black text-indigo-800">0</p>
+                </div>
+            </div>
+
+            <!-- Filter & Pencarian -->
+            <div class="py-3 space-y-2 border-b border-slate-100">
+                <input type="text" id="historySearchInput" oninput="renderHistoryList()" placeholder="Cari pelanggan / tempat penitipan / ID nota..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="historyTypeFilter" onchange="renderHistoryList()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-700">
+                        <option value="all">Jenis: Semua</option>
+                        <option value="biasa">Nota Biasa</option>
+                        <option value="konsinyasi">Konsinyasi (Titip Jual)</option>
+                    </select>
+                    <select id="historyStatusFilter" onchange="renderHistoryList()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-700">
+                        <option value="all">Status: Semua</option>
+                        <option value="TITIP JUAL">TITIP JUAL</option>
+                        <option value="LUNAS">LUNAS</option>
+                        <option value="BELUM LUNAS">BELUM LUNAS</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="historyListContainer" class="py-3 overflow-y-auto space-y-2.5 flex-1">
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportHistoryCsv()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-extrabold">
+                        Export CSV
+                    </button>
+                    <button type="button" onclick="exportHistoryJson()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-extrabold">
+                        Backup JSON
+                    </button>
+                    <button type="button" onclick="clearAllHistory()" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-1.5">
+                        Bersihkan
+                    </button>
+                </div>
+                <button type="button" onclick="closeHistoryModal()" class="bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Hitung Setoran Konsinyasi -->
+    <div id="settleModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-extrabold text-lg text-slate-800">Hitung Setoran Konsinyasi</h3>
+                    <p id="settlePlaceSubtitle" class="text-xs sm:text-sm text-slate-500">Masukkan sisa / retur barang yang tidak laku</p>
+                </div>
+                <button type="button" onclick="closeSettleModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="settleItemsContainer" class="py-4 overflow-y-auto space-y-2.5 flex-1">
+            </div>
+
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex items-center justify-between mb-3">
+                <span class="text-sm font-extrabold text-indigo-900">Total Setoran Laku:</span>
+                <span id="settleTotalAmount" class="text-lg font-black text-indigo-700">Rp0</span>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="confirmSettleConsignment(false)" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-xl text-xs sm:text-sm font-extrabold">
+                    Simpan Saja
+                </button>
+                <button type="button" onclick="confirmSettleConsignment(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs sm:text-sm font-extrabold">
+                    Simpan & Muat Nota
                 </button>
             </div>
         </div>
@@ -772,9 +913,21 @@
             return 'ENOTA-' + code;
         }
 
+        const DEFAULT_SAAS_GAS_URL = 'https://script.google.com/macros/s/AKfycbw17Hu3xJMeotc08_XA1Tn8ZWlBkN0vOWejYGttUW51d2Vh-s0bl34cMqiv06nBw8DK/exec';
+
+        function getStoreIdFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const s = params.get('store') || params.get('storeId') || '';
+                return String(s).trim().toUpperCase();
+            } catch (e) {
+                return '';
+            }
+        }
+
         const DEFAULT_STORE_CONFIG = {
-            storeId: generateStoreId(),
-            gasUrl: '',
+            storeId: getStoreIdFromUrl() || generateStoreId(),
+            gasUrl: DEFAULT_SAAS_GAS_URL,
             storeName: 'DEPOT ZAM WATER',
             storeSubtitle: 'Nota Digital Pelanggan',
             themeId: 'sky',
@@ -845,13 +998,14 @@
         };
 
         function loadStoreConfig() {
+            const urlStoreId = getStoreIdFromUrl();
             try {
                 const raw = localStorage.getItem('enota_rash_store_config');
                 if (!raw) return { ...DEFAULT_STORE_CONFIG, payments: DEFAULT_STORE_CONFIG.payments.map(p => ({ ...p })) };
                 const parsed = JSON.parse(raw);
                 return {
-                    storeId: String(parsed.storeId || generateStoreId()).trim(),
-                    gasUrl: String(parsed.gasUrl || '').trim(),
+                    storeId: (urlStoreId || String(parsed.storeId || generateStoreId())).trim().toUpperCase(),
+                    gasUrl: String(parsed.gasUrl || DEFAULT_SAAS_GAS_URL).trim(),
                     storeName: String(parsed.storeName || DEFAULT_STORE_CONFIG.storeName),
                     storeSubtitle: String(parsed.storeSubtitle || DEFAULT_STORE_CONFIG.storeSubtitle),
                     themeId: THEME_PALETTES[parsed.themeId] ? parsed.themeId : 'sky',
@@ -992,15 +1146,42 @@
             }
         }
 
+        const CONSIGNMENT_PLACES_KEY = 'enota_rash_consignment_places';
+        const HISTORY_STORAGE_KEY = 'enota_rash_history';
+
+        function loadConsignmentPlaces() {
+            try {
+                const raw = localStorage.getItem(CONSIGNMENT_PLACES_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function loadReceiptHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
         let presets = loadAndNormalizePresets();
         localStorage.setItem('zam_water_presets', JSON.stringify(presets));
 
         let savedCustomers = loadCustomers();
+        let savedConsignmentPlaces = loadConsignmentPlaces();
+        let receiptHistory = loadReceiptHistory();
         let cart = [];
+        let receiptType = 'biasa';
         let paymentStatus = '';
         let previewMode = 'visual';
         let lastTotalQty = 0;
         let currentReceiptId = 'TRX-' + Date.now();
+        let settlingReceiptId = null;
 
         // --- SINKRONISASI GOOGLE APPS SCRIPT (localStorage-first) ---
         const SYNC_QUEUE_KEY = 'enota_rash_sync_queue';
@@ -1072,7 +1253,9 @@
             });
             const data = await response.json();
             if (!data || !data.ok) {
-                throw new Error((data && data.error) ? data.error : 'Gagal sinkronisasi ke GAS');
+                const err = new Error((data && (data.message || data.error)) ? (data.message || data.error) : 'Gagal sinkronisasi ke GAS');
+                err.code = data && data.error ? data.error : 'GAS_ERROR';
+                throw err;
             }
             return data;
         }
@@ -1087,8 +1270,12 @@
             try {
                 await postToGas(action, payload);
                 await flushSyncQueue();
-                updateGasStatusUI('Tersinkron', 'ok');
+                updateGasStatusUI('Lisensi Aktif', 'ok');
             } catch (err) {
+                if (err && err.code === 'LISENSI_TIDAK_AKTIF') {
+                    updateGasStatusUI('Belum Teraktivasi', 'warn');
+                    return;
+                }
                 const queue = loadSyncQueue();
                 queue.push({ action: action, payload: payload, queuedAt: Date.now() });
                 saveSyncQueue(queue.slice(-50));
@@ -1115,10 +1302,13 @@
         function syncTransactionToGas(sourceAction) {
             const data = getReceiptData();
             if (!data.items || data.items.length === 0) return;
+            saveReceiptToHistory(sourceAction);
             syncToGas('save_transaction', {
                 receiptId: currentReceiptId,
                 dateStr: data.dateStr,
                 customerStr: data.customerStr,
+                receiptType: data.receiptType,
+                consignmentPlace: data.receiptType === 'konsinyasi' ? data.customerStr : '',
                 items: data.items,
                 subtotal: data.subtotal,
                 paidAmount: data.paidAmount,
@@ -1128,28 +1318,41 @@
             });
         }
 
+        async function verifySaasLicense(silent) {
+            if (!hasValidGasUrl() || !navigator.onLine) {
+                updateGasStatusUI();
+                return;
+            }
+            if (!silent) updateGasStatusUI('Mengecek...', 'info');
+            try {
+                const url = `${storeConfig.gasUrl}?action=check_license&storeId=${encodeURIComponent(storeConfig.storeId)}`;
+                const res = await fetch(url);
+                const json = await res.json();
+                if (json && json.ok) {
+                    if (json.licensed) {
+                        updateGasStatusUI('Lisensi Aktif', 'ok');
+                        if (!silent) showToast(`Lisensi ${storeConfig.storeId} Aktif!`);
+                    } else {
+                        updateGasStatusUI('Belum Teraktivasi', 'warn');
+                        if (!silent) showToast(`Store ID ${storeConfig.storeId} belum aktif di RASH Studio`);
+                    }
+                } else {
+                    updateGasStatusUI('Gagal', 'warn');
+                    if (!silent) showToast('Gagal terhubung ke server GAS');
+                }
+            } catch (e) {
+                updateGasStatusUI('Offline / Gagal', 'warn');
+                if (!silent) showToast('Tidak dapat menjangkau server GAS');
+            }
+        }
+
         async function testGasConnection() {
             syncGasConfigToState();
             if (!hasValidGasUrl()) {
                 showToast('Masukkan URL Web App GAS yang valid terlebih dahulu');
                 return;
             }
-            updateGasStatusUI('Menguji...', 'info');
-            try {
-                const url = `${storeConfig.gasUrl}?action=ping&storeId=${encodeURIComponent(storeConfig.storeId)}`;
-                const res = await fetch(url);
-                const json = await res.json();
-                if (json && json.ok) {
-                    updateGasStatusUI('Terhubung', 'ok');
-                    showToast('Koneksi Google Sheets berhasil!');
-                } else {
-                    updateGasStatusUI('Gagal', 'warn');
-                    showToast('Gagal terhubung ke GAS');
-                }
-            } catch (e) {
-                updateGasStatusUI('Gagal', 'warn');
-                showToast('Tidak dapat menjangkau URL GAS');
-            }
+            await verifySaasLicense(false);
         }
 
         async function pushAllToGas() {
@@ -1163,7 +1366,8 @@
                 await postToGas('sync_all', {
                     profile: getProfilePayload(),
                     presets: presets,
-                    customers: savedCustomers
+                    customers: savedCustomers,
+                    consignmentPlaces: savedConsignmentPlaces
                 });
                 await flushSyncQueue();
                 updateGasStatusUI('Tersinkron', 'ok');
@@ -1187,7 +1391,7 @@
                 const json = await res.json();
                 if (!json || !json.ok || !json.data) throw new Error('Data kosong');
 
-                const { profile, presets: remotePresets, customers: remoteCustomers } = json.data;
+                const { profile, presets: remotePresets, customers: remoteCustomers, consignmentPlaces: remotePlaces, transactions: remoteTransactions } = json.data;
                 if (profile && profile.storeName) {
                     storeConfig.storeName = profile.storeName;
                     storeConfig.storeSubtitle = profile.storeSubtitle || storeConfig.storeSubtitle;
@@ -1209,6 +1413,23 @@
                     const merged = Array.from(new Set([...remoteCustomers, ...savedCustomers]));
                     savedCustomers = merged;
                     localStorage.setItem('zam_water_customers', JSON.stringify(savedCustomers));
+                }
+
+                if (Array.isArray(remotePlaces) && remotePlaces.length > 0) {
+                    savedConsignmentPlaces = Array.from(new Set([...remotePlaces, ...savedConsignmentPlaces]));
+                    localStorage.setItem(CONSIGNMENT_PLACES_KEY, JSON.stringify(savedConsignmentPlaces));
+                }
+
+                if (Array.isArray(remoteTransactions) && remoteTransactions.length > 0) {
+                    const map = new Map();
+                    receiptHistory.forEach(item => { if (item && item.receiptId) map.set(item.receiptId, item); });
+                    remoteTransactions.forEach(item => {
+                        if (item && item.receiptId && !map.has(item.receiptId)) {
+                            map.set(item.receiptId, item);
+                        }
+                    });
+                    receiptHistory = Array.from(map.values()).slice(0, 300);
+                    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(receiptHistory));
                 }
 
                 openStoreModal();
@@ -1518,17 +1739,70 @@
             }
         }
 
-        // --- MANAJEMEN PELANGGAN & AUTOCOMPLETE ---
+        // --- MODE NOTA: BIASA VS KONSINYASI & DATA TEMPAT PENITIPAN ---
+        function setReceiptType(type) {
+            receiptType = type === 'konsinyasi' ? 'konsinyasi' : 'biasa';
+            const btnBiasa = document.getElementById('typeBiasaBtn');
+            const btnKonsin = document.getElementById('typeKonsinyasiBtn');
+            const partyLabel = document.getElementById('partyInputLabel');
+            const partyInput = document.getElementById('customerInput');
+            const cardPartyLabel = document.getElementById('cardPartyLabel');
+            const cardTypeRow = document.getElementById('cardTypeRow');
+
+            if (receiptType === 'konsinyasi') {
+                btnKonsin.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-xs transition-all';
+                btnBiasa.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition-all';
+                if (partyLabel) partyLabel.textContent = 'Tempat Penitipan';
+                if (partyInput) partyInput.placeholder = 'Ketik nama warung / toko penitipan...';
+                if (cardPartyLabel) cardPartyLabel.textContent = 'Tempat Penitipan';
+                if (cardTypeRow) cardTypeRow.classList.remove('hidden');
+                if (!paymentStatus) setPaymentStatus('TITIP JUAL');
+            } else {
+                btnBiasa.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-xs transition-all';
+                btnKonsin.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition-all';
+                if (partyLabel) partyLabel.textContent = 'Nama Pelanggan';
+                if (partyInput) partyInput.placeholder = 'Ketik nama pelanggan...';
+                if (cardPartyLabel) cardPartyLabel.textContent = 'Pelanggan';
+                if (cardTypeRow) cardTypeRow.classList.add('hidden');
+                if (paymentStatus === 'TITIP JUAL') setPaymentStatus('');
+            }
+            renderCart();
+            updateReceipt();
+        }
+
+        function getSoldQty(item) {
+            const qty = Number(item.qty || 0);
+            const ret = Number(item.returnedQty || 0);
+            return Math.max(0, qty - ret);
+        }
+
+        // --- MANAJEMEN PELANGGAN, TEMPAT PENITIPAN & AUTOCOMPLETE ---
         function saveCustomerIfNew(rawName) {
             const clean = String(rawName || '').trim();
             if (!clean || clean === '-' || clean.length < 2) return;
+
+            const badge = document.getElementById('savedCustomerBadge');
+            if (receiptType === 'konsinyasi') {
+                const exists = savedConsignmentPlaces.some(p => p.toLowerCase() === clean.toLowerCase());
+                if (!exists) {
+                    savedConsignmentPlaces.unshift(clean);
+                    localStorage.setItem(CONSIGNMENT_PLACES_KEY, JSON.stringify(savedConsignmentPlaces));
+                    if (badge) {
+                        badge.textContent = 'T4 Penitipan Tersimpan';
+                        badge.classList.remove('hidden');
+                        setTimeout(() => badge.classList.add('hidden'), 2200);
+                    }
+                    syncToGas('sync_consignment_place', { placeName: clean });
+                }
+                return;
+            }
 
             const exists = savedCustomers.some(c => c.toLowerCase() === clean.toLowerCase());
             if (!exists) {
                 savedCustomers.unshift(clean);
                 localStorage.setItem('zam_water_customers', JSON.stringify(savedCustomers));
-                const badge = document.getElementById('savedCustomerBadge');
                 if (badge) {
+                    badge.textContent = 'Tersimpan';
                     badge.classList.remove('hidden');
                     setTimeout(() => badge.classList.add('hidden'), 2200);
                 }
@@ -1549,13 +1823,28 @@
 
             updateReceipt();
 
+            const sourceList = receiptType === 'konsinyasi' ? savedConsignmentPlaces : savedCustomers;
             if (trimmed.length === 0) {
-                dropdown.classList.add('hidden');
+                if (receiptType === 'konsinyasi' && sourceList.length > 0) {
+                    dropdown.innerHTML = sourceList.slice(0, 8).map(name => {
+                        const escaped = name.replace(/'/g, "\\'");
+                        return `
+                            <button type="button" onmousedown="selectCustomerSuggestion('${escaped}')"
+                                class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 active:bg-indigo-100 text-sm sm:text-base font-bold text-slate-800 flex items-center justify-between transition-colors">
+                                <span>${name}</span>
+                                <span class="text-xs font-semibold text-indigo-600">T4 Penitipan</span>
+                            </button>
+                        `;
+                    }).join('');
+                    dropdown.classList.remove('hidden');
+                } else {
+                    dropdown.classList.add('hidden');
+                }
                 return;
             }
 
             const lower = trimmed.toLowerCase();
-            const matches = savedCustomers.filter(c => c.toLowerCase().includes(lower));
+            const matches = sourceList.filter(c => c.toLowerCase().includes(lower));
 
             if (matches.length === 0) {
                 dropdown.classList.add('hidden');
@@ -1568,7 +1857,7 @@
                     <button type="button" onmousedown="selectCustomerSuggestion('${escaped}')"
                         class="w-full text-left px-4 py-2.5 hover:bg-slate-50 active:bg-slate-100 text-sm sm:text-base font-bold text-slate-800 flex items-center justify-between transition-colors">
                         <span>${name}</span>
-                        <span class="text-xs font-semibold text-slate-500">Pilih</span>
+                        <span class="text-xs font-semibold text-slate-500">${receiptType === 'konsinyasi' ? 'T4 Penitipan' : 'Pilih'}</span>
                     </button>
                 `;
             }).join('');
@@ -1746,11 +2035,17 @@
             }
 
             clearBtn.classList.remove('hidden');
-            container.innerHTML = cart.map(item => `
+            container.innerHTML = cart.map(item => {
+                const soldQty = getSoldQty(item);
+                const retQty = Number(item.returnedQty || 0);
+                const lineDetail = retQty > 0
+                    ? `Titip ${item.qty} | Sisa ${retQty} | Laku ${soldQty}x @${formatRupiah(item.price)}`
+                    : `${item.qty}x @${formatRupiah(item.price)}`;
+                return `
                 <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between gap-2.5">
                     <div class="min-w-0 flex-1">
                         <p class="text-sm sm:text-base font-extrabold text-slate-800 truncate">${item.name}</p>
-                        <p class="text-xs sm:text-sm font-semibold text-slate-500">${item.qty}x @${formatRupiah(item.price)} = <span class="${theme.totalTextClass} font-extrabold">${formatRupiah(item.qty * item.price)}</span></p>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-500">${lineDetail} = <span class="${theme.totalTextClass} font-extrabold">${formatRupiah(soldQty * item.price)}</span></p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button" onclick="changeItemQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center">−</button>
@@ -1761,7 +2056,8 @@
                         </button>
                     </div>
                 </div>
-            `).join('');
+                `;
+            }).join('');
 
             if (window.lucide) {
                 lucide.createIcons();
@@ -1799,7 +2095,7 @@
             const totalEl = document.getElementById('floatingCartTotal');
 
             const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-            const subtotal = cart.reduce((sum, item) => sum + (item.qty * item.price), 0);
+            const subtotal = cart.reduce((sum, item) => sum + (getSoldQty(item) * item.price), 0);
 
             if (totalQty <= 0) {
                 btn.classList.add('hidden');
@@ -1829,15 +2125,17 @@
             paymentStatus = status;
             const btns = {
                 '': document.getElementById('statusNoneBtn'),
+                'TITIP JUAL': document.getElementById('statusTitipBtn'),
                 'LUNAS': document.getElementById('statusLunasBtn'),
                 'BELUM LUNAS': document.getElementById('statusHutangBtn')
             };
 
             Object.entries(btns).forEach(([key, btn]) => {
+                if (!btn) return;
                 if (key === status) {
-                    btn.className = 'py-2.5 px-2 rounded-xl text-sm font-bold border border-slate-800 bg-slate-100 text-slate-900 transition-all';
+                    btn.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-800 bg-slate-100 text-slate-900 transition-all';
                 } else {
-                    btn.className = 'py-2.5 px-2 rounded-xl text-sm font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all';
+                    btn.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all';
                 }
             });
             updateReceipt();
@@ -1875,10 +2173,11 @@
             const dateStr = document.getElementById('dateTextInput').value.trim() || formatIndonesianDate(new Date());
             const customerStr = document.getElementById('customerInput').value.trim() || '-';
             const paidAmount = parseInt(document.getElementById('paidAmountInput').value, 10) || 0;
-            const subtotal = cart.reduce((sum, item) => sum + (item.qty * item.price), 0);
+            const subtotal = cart.reduce((sum, item) => sum + (getSoldQty(item) * item.price), 0);
             const remaining = Math.max(0, subtotal - paidAmount);
 
             return {
+                receiptType,
                 dateStr,
                 customerStr,
                 paidAmount,
@@ -1892,35 +2191,45 @@
         function buildFormattedTextReceipt(data) {
             const storeTitle = storeConfig.storeName || 'E-NOTA';
             const holderLabel = storeConfig.accountHolder ? ` (a.n. ${storeConfig.accountHolder})` : '';
+            const partyTag = data.receiptType === 'konsinyasi' ? 'T4 Titip  ' : 'Pelanggan ';
             const lines = [
                 '================================',
                 storeTitle.toUpperCase(),
                 '   E-NOTA by RASH Studio',
                 '================================',
                 `Tanggal   : ${data.dateStr}`,
-                `Pelanggan : ${data.customerStr}`
+                `${partyTag}: ${data.customerStr}`
             ];
+
+            if (data.receiptType === 'konsinyasi') {
+                lines.push('Jenis     : *KONSINYASI*');
+            }
 
             if (data.status) {
                 lines.push(`Status    : *${data.status}*`);
             }
 
             lines.push('--------------------------------');
-            lines.push('RINCIAN PESANAN:');
+            lines.push(data.receiptType === 'konsinyasi' ? 'RINCIAN KONSINYASI:' : 'RINCIAN PESANAN:');
 
             if (data.items.length === 0) {
                 lines.push('• (Belum ada pesanan)');
             } else {
                 data.items.forEach(item => {
-                    const lineTotal = formatRupiah(item.qty * item.price);
-                    const leftPart = `• ${item.name} (${item.qty}x @${formatNumber(item.price)})`;
+                    const soldQty = getSoldQty(item);
+                    const retQty = Number(item.returnedQty || 0);
+                    const lineTotal = formatRupiah(soldQty * item.price);
+                    const qtyInfo = retQty > 0
+                        ? `Titip ${item.qty}, Sisa ${retQty}, Laku ${soldQty}x @${formatNumber(item.price)}`
+                        : `${item.qty}x @${formatNumber(item.price)}`;
+                    const leftPart = `• ${item.name} (${qtyInfo})`;
                     const spaceCount = Math.max(2, 32 - leftPart.length - lineTotal.length);
                     lines.push(leftPart + ' '.repeat(spaceCount) + lineTotal);
                 });
             }
 
             lines.push('--------------------------------');
-            lines.push(`TOTAL TAGIHAN          : ${formatRupiah(data.subtotal)}`);
+            lines.push(`${data.receiptType === 'konsinyasi' ? 'TOTAL SETORAN' : 'TOTAL TAGIHAN'}          : ${formatRupiah(data.subtotal)}`);
 
             if (data.paidAmount > 0) {
                 lines.push(`SUDAH BAYAR            : ${formatRupiah(data.paidAmount)}`);
@@ -1955,6 +2264,8 @@
                 statusBadge.textContent = data.status;
                 if (data.status === 'LUNAS') {
                     statusBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-700';
+                } else if (data.status === 'TITIP JUAL') {
+                    statusBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wide bg-indigo-100 text-indigo-700';
                 } else {
                     statusBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800';
                 }
@@ -1966,15 +2277,22 @@
             if (data.items.length === 0) {
                 cardItemsList.innerHTML = `<p class="text-slate-400 italic text-center py-2 text-sm">Belum ada item dipilih</p>`;
             } else {
-                cardItemsList.innerHTML = data.items.map(item => `
+                cardItemsList.innerHTML = data.items.map(item => {
+                    const soldQty = getSoldQty(item);
+                    const retQty = Number(item.returnedQty || 0);
+                    const subLabel = retQty > 0
+                        ? `Titip ${item.qty} • Sisa ${retQty} • Laku ${soldQty}x @${formatRupiah(item.price)}`
+                        : `${item.qty}x @${formatRupiah(item.price)}`;
+                    return `
                     <div class="flex justify-between items-start gap-3">
                         <div>
                             <p class="font-extrabold text-slate-900 leading-snug">${item.name}</p>
-                            <p class="text-xs sm:text-sm font-semibold text-slate-500">${item.qty}x @${formatRupiah(item.price)}</p>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-500">${subLabel}</p>
                         </div>
-                        <span class="font-extrabold text-slate-900 shrink-0">${formatRupiah(item.qty * item.price)}</span>
+                        <span class="font-extrabold text-slate-900 shrink-0">${formatRupiah(soldQty * item.price)}</span>
                     </div>
-                `).join('');
+                    `;
+                }).join('');
             }
 
             document.getElementById('cardTotal').textContent = formatRupiah(data.subtotal);
@@ -2074,7 +2392,8 @@
             const payCount = Math.max(1, (storeConfig.payments || []).length);
             const itemCount = Math.max(1, data.items.length);
             const headerHeight = 122;
-            const infoHeight = 82 + (customerLines.length - 1) * 22 + (data.status ? 30 : 0);
+            const typeExtra = data.receiptType === 'konsinyasi' ? 28 : 0;
+            const infoHeight = 82 + typeExtra + (customerLines.length - 1) * 22 + (data.status ? 30 : 0);
             const itemsHeight = 52 + itemCount * 54;
             const totalHeight = data.paidAmount > 0 ? 124 : 68;
             const payBoxHeight = 36 + payCount * 28;
@@ -2121,6 +2440,19 @@
             ctx.fillText((storeConfig.storeSubtitle || 'Nota Digital').slice(0, 34), textStartX, 78);
 
             let curY = headerHeight + 30;
+            if (data.receiptType === 'konsinyasi') {
+                ctx.font = '600 15px Inter, sans-serif';
+                ctx.fillStyle = '#64748b';
+                ctx.textAlign = 'left';
+                ctx.fillText('Jenis Nota', padding, curY);
+
+                ctx.font = '800 14px Inter, sans-serif';
+                ctx.fillStyle = '#4338ca';
+                ctx.textAlign = 'right';
+                ctx.fillText('KONSINYASI', width - padding, curY);
+                curY += 28;
+            }
+
             ctx.font = '600 15px Inter, sans-serif';
             ctx.fillStyle = '#64748b';
             ctx.textAlign = 'left';
@@ -2135,7 +2467,7 @@
             ctx.font = '600 15px Inter, sans-serif';
             ctx.fillStyle = '#64748b';
             ctx.textAlign = 'left';
-            ctx.fillText('Pelanggan', padding, curY);
+            ctx.fillText(data.receiptType === 'konsinyasi' ? 'T4 Penitipan' : 'Pelanggan', padding, curY);
 
             ctx.font = '800 17px Inter, sans-serif';
             ctx.fillStyle = '#0f172a';
@@ -2153,7 +2485,7 @@
                 ctx.fillText('Status', padding, curY);
 
                 ctx.font = '800 14px Inter, sans-serif';
-                ctx.fillStyle = data.status === 'LUNAS' ? '#047857' : '#b45309';
+                ctx.fillStyle = data.status === 'LUNAS' ? '#047857' : (data.status === 'TITIP JUAL' ? '#4338ca' : '#b45309');
                 ctx.textAlign = 'right';
                 ctx.fillText(data.status, width - padding, curY);
             }
@@ -2173,7 +2505,7 @@
             ctx.font = '800 12px Inter, sans-serif';
             ctx.fillStyle = '#64748b';
             ctx.textAlign = 'left';
-            ctx.fillText('RINCIAN PESANAN', padding, curY);
+            ctx.fillText(data.receiptType === 'konsinyasi' ? 'RINCIAN KONSINYASI' : 'RINCIAN PESANAN', padding, curY);
 
             curY += 26;
             if (data.items.length === 0) {
@@ -2184,6 +2516,8 @@
                 curY += 44;
             } else {
                 data.items.forEach(item => {
+                    const soldQty = getSoldQty(item);
+                    const retQty = Number(item.returnedQty || 0);
                     ctx.font = '800 17px Inter, sans-serif';
                     ctx.fillStyle = '#0f172a';
                     ctx.textAlign = 'left';
@@ -2191,13 +2525,16 @@
 
                     ctx.font = '800 17px Inter, sans-serif';
                     ctx.textAlign = 'right';
-                    ctx.fillText(formatRupiah(item.qty * item.price), width - padding, curY);
+                    ctx.fillText(formatRupiah(soldQty * item.price), width - padding, curY);
 
                     curY += 21;
                     ctx.font = '600 14px Inter, sans-serif';
                     ctx.fillStyle = '#64748b';
                     ctx.textAlign = 'left';
-                    ctx.fillText(`${item.qty}x @${formatRupiah(item.price)}`, padding, curY);
+                    const subText = retQty > 0
+                        ? `Titip ${item.qty} | Sisa ${retQty} | Laku ${soldQty}x @${formatRupiah(item.price)}`
+                        : `${item.qty}x @${formatRupiah(item.price)}`;
+                    ctx.fillText(subText, padding, curY);
 
                     curY += 32;
                 });
@@ -2291,10 +2628,11 @@
         function buildImageShareCaption(data) {
             const totalLine = data.paidAmount > 0
                 ? `Total: ${formatRupiah(data.subtotal)} | Sisa: *${formatRupiah(data.remaining)}*`
-                : `Total Tagihan: *${formatRupiah(data.subtotal)}*`;
+                : `${data.receiptType === 'konsinyasi' ? 'Total Setoran' : 'Total Tagihan'}: *${formatRupiah(data.subtotal)}*`;
 
+            const prefix = data.receiptType === 'konsinyasi' ? 'Nota Konsinyasi' : 'Nota';
             const lines = [
-                `Nota *${storeConfig.storeName}* – ${data.customerStr}`,
+                `${prefix} *${storeConfig.storeName}* – ${data.customerStr}`,
                 totalLine
             ];
 
@@ -2552,6 +2890,365 @@
             showToast('Daftar produk dikembalikan ke default');
         }
 
+        // --- RIWAYAT NOTA & HITUNG SETORAN KONSINYASI ---
+        function saveReceiptToHistory(sourceAction) {
+            const data = getReceiptData();
+            if (!data.items || data.items.length === 0) return;
+
+            const record = {
+                receiptId: currentReceiptId,
+                timestamp: new Date().toISOString(),
+                dateStr: data.dateStr,
+                customerStr: data.customerStr,
+                receiptType: data.receiptType,
+                consignmentPlace: data.receiptType === 'konsinyasi' ? data.customerStr : '',
+                items: data.items.map(i => ({ ...i })),
+                subtotal: data.subtotal,
+                paidAmount: data.paidAmount,
+                remaining: data.remaining,
+                status: data.status,
+                sourceAction: sourceAction || 'manual'
+            };
+
+            const existingIdx = receiptHistory.findIndex(r => r.receiptId === currentReceiptId);
+            if (existingIdx !== -1) {
+                receiptHistory[existingIdx] = record;
+            } else {
+                receiptHistory.unshift(record);
+            }
+            receiptHistory = receiptHistory.slice(0, 300);
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(receiptHistory));
+        }
+
+        function openHistoryModal() {
+            renderHistoryList();
+            document.getElementById('historyModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('historyListContainer');
+            if (!container) return;
+
+            const search = String(document.getElementById('historySearchInput').value || '').trim().toLowerCase();
+            const typeFilter = document.getElementById('historyTypeFilter').value;
+            const statusFilter = document.getElementById('historyStatusFilter').value;
+
+            const totalOmzet = receiptHistory.reduce((sum, r) => sum + Number(r.subtotal || 0), 0);
+            const activeConsign = receiptHistory.filter(r => r.receiptType === 'konsinyasi' && r.status === 'TITIP JUAL').length;
+            document.getElementById('histStatCount').textContent = receiptHistory.length;
+            document.getElementById('histStatTotal').textContent = formatRupiah(totalOmzet);
+            document.getElementById('histStatConsign').textContent = activeConsign;
+
+            const filtered = receiptHistory.filter(r => {
+                if (typeFilter !== 'all' && (r.receiptType || 'biasa') !== typeFilter) return false;
+                if (statusFilter !== 'all' && (r.status || '') !== statusFilter) return false;
+                if (search) {
+                    const hay = `${r.customerStr || ''} ${r.consignmentPlace || ''} ${r.receiptId || ''} ${r.dateStr || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                        <p class="text-sm font-semibold text-slate-400">Belum ada riwayat nota yang cocok.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(r => {
+                const isConsign = r.receiptType === 'konsinyasi';
+                const typeBadge = isConsign
+                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">KONSINYASI</span>`
+                    : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-200 text-slate-700">BIASA</span>`;
+                const statusBadge = r.status
+                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${r.status === 'LUNAS' ? 'bg-emerald-100 text-emerald-700' : (r.status === 'TITIP JUAL' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-800')}">${r.status}</span>`
+                    : '';
+                const itemCount = Array.isArray(r.items) ? r.items.length : 0;
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                    ${typeBadge}
+                                    ${statusBadge}
+                                    <span class="text-[11px] font-semibold text-slate-400">${r.dateStr || '-'}</span>
+                                </div>
+                                <p class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${r.customerStr || '-'}</p>
+                                <p class="text-xs font-semibold text-slate-500">${itemCount} jenis barang • ${r.receiptId}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="font-black text-base text-sky-700">${formatRupiah(r.subtotal || 0)}</p>
+                                ${Number(r.paidAmount || 0) > 0 && Number(r.remaining || 0) > 0
+                                    ? `<p class="text-[11px] font-bold text-rose-600">Sisa ${formatRupiah(r.remaining)}</p>`
+                                    : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1 border-t border-slate-200/70">
+                            <button type="button" onclick="loadHistoryReceipt('${r.receiptId}')"
+                                class="flex-1 bg-white hover:bg-sky-50 border border-slate-200 text-slate-800 py-1.5 px-2.5 rounded-lg text-xs font-extrabold transition-all">
+                                Muat ke Nota
+                            </button>
+                            ${isConsign ? `
+                                <button type="button" onclick="openSettleModal('${r.receiptId}')"
+                                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 px-2.5 rounded-lg text-xs font-extrabold transition-all">
+                                    Hitung Setoran
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="deleteHistoryReceipt('${r.receiptId}')"
+                                class="px-2.5 py-1.5 text-rose-500 hover:bg-rose-50 rounded-lg text-xs font-bold">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadHistoryReceipt(receiptId) {
+            const record = receiptHistory.find(r => r.receiptId === receiptId);
+            if (!record) return;
+
+            currentReceiptId = record.receiptId;
+            setReceiptType(record.receiptType || 'biasa');
+            document.getElementById('dateTextInput').value = record.dateStr || formatIndonesianDate(new Date());
+            document.getElementById('customerInput').value = record.customerStr === '-' ? '' : (record.customerStr || '');
+            if (document.getElementById('customerInput').value) {
+                document.getElementById('clearCustomerBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('clearCustomerBtn').classList.add('hidden');
+            }
+            document.getElementById('paidAmountInput').value = record.paidAmount > 0 ? record.paidAmount : '';
+            cart = Array.isArray(record.items) ? record.items.map(i => ({ ...i })) : [];
+            setPaymentStatus(record.status || '');
+            renderCart();
+            updateReceipt();
+            closeHistoryModal();
+            showToast('Nota dimuat ke editor');
+        }
+
+        function deleteHistoryReceipt(receiptId) {
+            receiptHistory = receiptHistory.filter(r => r.receiptId !== receiptId);
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(receiptHistory));
+            renderHistoryList();
+            showToast('Nota dihapus dari riwayat lokal');
+        }
+
+        function clearAllHistory() {
+            if (receiptHistory.length === 0) return;
+            receiptHistory = [];
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(receiptHistory));
+            renderHistoryList();
+            showToast('Riwayat lokal dibersihkan');
+        }
+
+        function exportHistoryCsv() {
+            if (receiptHistory.length === 0) {
+                showToast('Belum ada riwayat nota untuk diexport');
+                return;
+            }
+            const headers = ['ID Nota', 'Tanggal', 'Jenis', 'Pelanggan / T4 Penitipan', 'Status', 'Total', 'Sudah Bayar', 'Sisa', 'Rincian Barang'];
+            const esc = (v) => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+            const rows = receiptHistory.map(r => {
+                const itemsText = (r.items || []).map(it => {
+                    const sold = getSoldQty(it);
+                    const ret = Number(it.returnedQty || 0);
+                    return ret > 0 ? `${it.name} (Titip ${it.qty}, Sisa ${ret}, Laku ${sold}x @${it.price})` : `${it.name} (${it.qty}x @${it.price})`;
+                }).join('; ');
+                return [
+                    r.receiptId,
+                    r.dateStr,
+                    r.receiptType || 'biasa',
+                    r.customerStr,
+                    r.status || 'Normal',
+                    r.subtotal || 0,
+                    r.paidAmount || 0,
+                    r.remaining || 0,
+                    itemsText
+                ].map(esc).join(',');
+            });
+            const csvContent = '\uFEFF' + [headers.map(esc).join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Riwayat_ENOTA_${storeConfig.storeId}_${toDateInputString(new Date())}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        function exportHistoryJson() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                storeConfig: storeConfig,
+                presets: presets,
+                customers: savedCustomers,
+                consignmentPlaces: savedConsignmentPlaces,
+                receiptHistory: receiptHistory
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Backup_ENOTA_${storeConfig.storeId}_${toDateInputString(new Date())}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Backup JSON berhasil diunduh!');
+        }
+
+        function openSettleModal(receiptId) {
+            const record = receiptHistory.find(r => r.receiptId === receiptId);
+            if (!record) return;
+            settlingReceiptId = receiptId;
+            document.getElementById('settlePlaceSubtitle').textContent = `${record.customerStr} • ${record.dateStr}`;
+
+            const container = document.getElementById('settleItemsContainer');
+            container.innerHTML = (record.items || []).map((item, idx) => {
+                const maxQty = Number(item.qty || 0);
+                const retQty = Number(item.returnedQty || 0);
+                const soldQty = Math.max(0, maxQty - retQty);
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="font-extrabold text-sm text-slate-900">${item.name}</span>
+                            <span class="text-xs font-bold text-slate-500">Titip: ${maxQty}x @${formatRupiah(item.price)}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 items-center">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Sisa / Retur</label>
+                                <input type="number" id="settleRetInput-${idx}" min="0" max="${maxQty}" value="${retQty}"
+                                    data-settle-idx="${idx}"
+                                    oninput="handleSettleInput(${idx}, 'return')"
+                                    class="settle-return-input w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-sm font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-indigo-700 mb-1 text-center">Laku / Terjual</label>
+                                <input type="number" id="settleSoldInput-${idx}" min="0" max="${maxQty}" value="${soldQty}"
+                                    oninput="handleSettleInput(${idx}, 'sold')"
+                                    class="w-full bg-white border border-indigo-200 rounded-lg px-2 py-1.5 text-sm font-extrabold text-indigo-700 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-[11px] font-bold text-slate-500">Setoran</span>
+                                <span id="settleLineTotal-${idx}" class="text-sm font-black text-slate-900">${formatRupiah(soldQty * item.price)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateSettlePreview();
+            document.getElementById('settleModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSettleModal() {
+            settlingReceiptId = null;
+            document.getElementById('settleModal').classList.add('hidden');
+        }
+
+        function handleSettleInput(idx, source) {
+            const record = receiptHistory.find(r => r.receiptId === settlingReceiptId);
+            if (!record || !record.items[idx]) return;
+            const maxQty = Number(record.items[idx].qty || 0);
+            const retInput = document.getElementById(`settleRetInput-${idx}`);
+            const soldInput = document.getElementById(`settleSoldInput-${idx}`);
+            if (!retInput || !soldInput) return;
+
+            if (source === 'sold') {
+                let sold = parseInt(soldInput.value, 10);
+                if (isNaN(sold) || sold < 0) sold = 0;
+                if (sold > maxQty) sold = maxQty;
+                retInput.value = maxQty - sold;
+            } else {
+                let ret = parseInt(retInput.value, 10);
+                if (isNaN(ret) || ret < 0) ret = 0;
+                if (ret > maxQty) ret = maxQty;
+                soldInput.value = maxQty - ret;
+            }
+            updateSettlePreview();
+        }
+
+        function updateSettlePreview() {
+            const record = receiptHistory.find(r => r.receiptId === settlingReceiptId);
+            if (!record) return;
+            let grandTotal = 0;
+            const inputs = document.querySelectorAll('.settle-return-input');
+            inputs.forEach(input => {
+                const idx = Number(input.getAttribute('data-settle-idx'));
+                const item = record.items[idx];
+                if (!item) return;
+                const maxQty = Number(item.qty || 0);
+                let ret = parseInt(input.value, 10);
+                if (isNaN(ret) || ret < 0) ret = 0;
+                if (ret > maxQty) ret = maxQty;
+                const sold = Math.max(0, maxQty - ret);
+                const lineTotal = sold * Number(item.price || 0);
+                grandTotal += lineTotal;
+
+                const totalEl = document.getElementById(`settleLineTotal-${idx}`);
+                if (totalEl) totalEl.textContent = formatRupiah(lineTotal);
+            });
+            document.getElementById('settleTotalAmount').textContent = formatRupiah(grandTotal);
+        }
+
+        function confirmSettleConsignment(loadToForm) {
+            const record = receiptHistory.find(r => r.receiptId === settlingReceiptId);
+            if (!record) return;
+
+            const inputs = document.querySelectorAll('.settle-return-input');
+            inputs.forEach(input => {
+                const idx = Number(input.getAttribute('data-settle-idx'));
+                const item = record.items[idx];
+                if (!item) return;
+                const maxQty = Number(item.qty || 0);
+                let ret = parseInt(input.value, 10);
+                if (isNaN(ret) || ret < 0) ret = 0;
+                if (ret > maxQty) ret = maxQty;
+                item.returnedQty = ret;
+            });
+
+            const newSubtotal = record.items.reduce((sum, it) => sum + (getSoldQty(it) * Number(it.price || 0)), 0);
+            record.subtotal = newSubtotal;
+            record.paidAmount = newSubtotal;
+            record.remaining = 0;
+            record.status = 'LUNAS';
+            record.timestamp = new Date().toISOString();
+
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(receiptHistory));
+
+            syncToGas('save_transaction', {
+                receiptId: record.receiptId,
+                dateStr: record.dateStr,
+                customerStr: record.customerStr,
+                receiptType: 'konsinyasi',
+                consignmentPlace: record.customerStr,
+                items: record.items,
+                subtotal: record.subtotal,
+                paidAmount: record.paidAmount,
+                remaining: record.remaining,
+                status: record.status,
+                sourceAction: 'settle_consignment'
+            });
+
+            const targetId = record.receiptId;
+            closeSettleModal();
+            renderHistoryList();
+            if (loadToForm) {
+                loadHistoryReceipt(targetId);
+            } else {
+                showToast('Setoran konsinyasi disimpan & LUNAS!');
+            }
+        }
+
         // --- RESET FORM NOTA BARU ---
         function resetForm() {
             const currentCustomer = document.getElementById('customerInput').value;
@@ -2563,7 +3260,7 @@
             document.getElementById('clearCustomerBtn').classList.add('hidden');
             document.getElementById('paidAmountInput').value = '';
             document.getElementById('waPasteHelperBox').classList.add('hidden');
-            setPaymentStatus('');
+            setPaymentStatus(receiptType === 'konsinyasi' ? 'TITIP JUAL' : '');
             setTodayDate();
             renderCart();
             updateReceipt();
@@ -2622,6 +3319,7 @@
             renderCart();
             updateReceipt();
             flushSyncQueue();
+            verifySaasLicense(true);
             if (window.lucide) {
                 lucide.createIcons();
             }

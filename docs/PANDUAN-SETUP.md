@@ -1,6 +1,22 @@
-# Panduan Setup & Penggunaan — E-NOTA by RASH Studio
+# Panduan Setup & Operasional SaaS — E-NOTA by RASH Studio
 
-Selamat datang di **E-NOTA by RASH Studio**! Aplikasi ini dapat langsung digunakan tanpa server berbayar. Secara bawaan, seluruh data usaha Anda tersimpan langsung di perangkat (`localStorage`). Jika Anda ingin mencadangkan riwayat nota, daftar pelanggan, dan profil toko ke **Google Sheets**, ikuti langkah mudah berikut ini.
+Selamat datang di **E-NOTA by RASH Studio**! Aplikasi ini mendukung model **SaaS Link Aktif (Rp29rb)** sehingga pembeli cukup membuka link khusus dari Anda tanpa perlu setting teknis apa pun.
+
+---
+
+## Bagian 0: Cara Aktivasi Pembeli Baru (Khusus Admin RASH Studio)
+
+Setelah pembeli membayar di Lynk.id (`https://lynk.id/rashstudio`) atau WhatsApp (`085174273313`):
+1. Buka Google Spreadsheet **`Database E-NOTA by RASH Studio`** di Google Drive Anda, lalu buka tab **`Lisensi_Toko`**.
+2. Tambahkan 1 baris baru di bawah contoh `ENOTA-DEMO01`:
+   - **`store_id`:** Kode unik toko (huruf besar tanpa spasi, contoh: `WARUNG-ANI01`).
+   - **`nama_toko`:** Nama usaha pembeli.
+   - **`pemilik` & `whatsapp`:** Nama dan nomor WA pembeli.
+   - **`paket`:** `SaaS 29rb`
+   - **`status`:** `AKTIF` *(ubah jadi `NONAKTIF` jika ingin menonaktifkan akses sync cloud)*.
+3. Kirimkan link berikut ke WhatsApp pembeli:
+   `https://rashwebapp.github.io/e-nota-rash-studio/?store=WARUNG-ANI01`
+4. Pembeli langsung buka link tersebut di HP, tekan **Tambahkan ke Layar Utama**, dan langsung siap pakai!
 
 ---
 
